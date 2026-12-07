@@ -1,33 +1,46 @@
 import { useTranslation } from 'react-i18next';
 import LanguageToggle from '../LanguageToggle';
-import GOVUKHeader from '../GOVUKHeader';
 import PhaseBanner from '../PhaseBanner';
-import ServiceNavigation from '../ServiceNavigation';
 import useHMRCExternalLinks from '../../helpers/hooks/HMRCExternalLinks';
+import { appendServiceNavigation } from '../../helpers/utils';
+import { HMRCHeader, ServiceNavigation } from 'hmrc-gds-react-components';
 
 export default function AppHeader(props) {
-  const { handleSignout, appname, hasLanguageToggle, languageToggleCallback } = props;
+  const { handleSignout, appname, hasLanguageToggle } = props;
   const { hmrcURL } = useHMRCExternalLinks();
   const { t } = useTranslation();
-  const urlSkipContent = `${window.location.pathname}#main-content`;
-  const url = window.location.toString()
-  const registrationUrl = `${url.substring(0, url.lastIndexOf('/') + 1)}registration`;
-
   return (
     <>
-      <a href={urlSkipContent} className='govuk-skip-link' data-module='govuk-skip-link'>
-        {t('SKIP_TO_MAIN')}
-      </a>
-      <header role='banner'>
-        <GOVUKHeader handleSignout={handleSignout} />
-        <ServiceNavigation name={appname} link={registrationUrl} />
-        <PhaseBanner phase={t('BETA')} hyperlink={`${hmrcURL}contact/beta-feedback?service=SCAHICBC&referrerUrl=${window.location}`} />
-        {hasLanguageToggle && (
-          <div className='govuk-width-container'>
-            <LanguageToggle languageToggleCallback={languageToggleCallback} />
-          </div>
-        )}
-      </header>
+      <HMRCHeader.Root>
+        <HMRCHeader.WidthContainer>
+          <HMRCHeader.LogoContainer>
+            <HMRCHeader.LogoLink href='https://www.gov.uk/'>
+              <HMRCHeader.LogoImage />
+            </HMRCHeader.LogoLink>
+          </HMRCHeader.LogoContainer>
+          {handleSignout && (
+            <HMRCHeader.SignoutNav>
+              <HMRCHeader.SignoutLink href='#' onClick={handleSignout}>
+                {t('SIGN-OUT')}
+              </HMRCHeader.SignoutLink>
+            </HMRCHeader.SignoutNav>
+          )}
+        </HMRCHeader.WidthContainer>
+      </HMRCHeader.Root>
+      <ServiceNavigation.Root aria-label={t('SERVICE_INFORMATION')}>
+        <ServiceNavigation.WidthContainer inline={hasLanguageToggle}>
+          <ServiceNavigation.Container>
+            <ServiceNavigation.Name>
+              <ServiceNavigation.Text>{appname}</ServiceNavigation.Text>
+            </ServiceNavigation.Name>
+          </ServiceNavigation.Container>
+          {hasLanguageToggle && <LanguageToggle />}
+        </ServiceNavigation.WidthContainer>
+      </ServiceNavigation.Root>
+      <PhaseBanner
+        phase={t('BETA')}
+        hyperlink={appendServiceNavigation(`${hmrcURL}contact/beta-feedback?service=SCAHICBC&referrerUrl=${window.location}`)}
+      />
     </>
   );
 }

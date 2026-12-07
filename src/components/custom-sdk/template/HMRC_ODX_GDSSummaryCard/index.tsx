@@ -1,9 +1,10 @@
-import React, { ReactNode, useEffect, useState, Fragment } from 'react';
+import React, { ReactNode, useEffect, useState } from 'react';
 import { Grid } from '@pega/cosmos-react-core';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { GBdate, isSingleEntity } from '../../../helpers/utils';
 import StyledHmrcOdxGdsSummaryCardWrapper from './styles';
+import { SummaryCard, VisuallyHidden } from 'hmrc-gds-react-components';
 
 export default function HmrcOdxGdsSummaryCard(props) {
   const { children, NumCols, sectionHeader, getPConnect, useType } = props;
@@ -33,7 +34,6 @@ export default function HmrcOdxGdsSummaryCard(props) {
     default:
       break;
   }
-  const [childName, setChildName] = useState(itemName);
   useEffect(() => {
     const elms: string[] = [];
     let finalELms: string[] = [];
@@ -71,21 +71,6 @@ export default function HmrcOdxGdsSummaryCard(props) {
     setFormattedValues(values);
   }, [formElms]);
 
-  useEffect(() => {
-    formElms.forEach(field => {
-      if ((field as any)?.props?.label === 'First Name' || (field as any)?.props?.label === 'Enw cyntaf') {
-        setChildName((field as any)?.props?.value);
-      }
-    });
-  }, [formElms]);
-
-  const [hiddenText, setHiddenText] = useState('');
-
-  useEffect(() => {
-    const updatedHiddenText = useType === 2 ? `${formattedValues[0]} ${childName}` : `${childName} ${formattedValues[0]}`;
-    setHiddenText(updatedHiddenText);
-  }, [childName, formattedValues]);
-
   const handleOnClick = (e, action: string) => {
     e.preventDefault();
     switch (action) {
@@ -111,45 +96,45 @@ export default function HmrcOdxGdsSummaryCard(props) {
           gap: 2
         }}
       >
-        <div className='govuk-summary-card'>
-          <div className='govuk-summary-card__title-wrapper'>
-            {itemName ? <h2 className='govuk-summary-card__title'>{itemName}</h2> : <div className='govuk-summary-card__title'>{itemName}</div>}
-            <ul className='govuk-summary-card__actions'>
+        <SummaryCard.Root>
+          <SummaryCard.Header>
+            <SummaryCard.Title>{itemName}</SummaryCard.Title>
               {!isSingleEntity(pageReference, getPConnect) && (
-                <li className='govuk-summary-card__action remove-link'>
-                  {' '}
-                  <a className='govuk-link' href='#' onClick={e => handleOnClick(e, t('GDS_ACTION_REMOVE'))}>
+                <SummaryCard.HeaderActionsList>
+                  <SummaryCard.HeaderActionsListItem>
+                    <SummaryCard.HeaderActionLink href='#' onClick={e => handleOnClick(e, t('GDS_ACTION_REMOVE'))}>
                     {t('GDS_ACTION_REMOVE')}
-                    <span className='govuk-visually-hidden'>{hiddenText}</span>
-                  </a>
-                </li>
+                    <VisuallyHidden> {itemName}</VisuallyHidden>
+                    </SummaryCard.HeaderActionLink>
+                  </SummaryCard.HeaderActionsListItem>
+                  <SummaryCard.HeaderActionsListItem>
+                    <SummaryCard.HeaderActionLink href='#' onClick={e => handleOnClick(e, t('GDS_ACTION_CHANGE'))}>
+                    {t('GDS_ACTION_CHANGE')}
+                    <VisuallyHidden> {itemName}</VisuallyHidden>
+                    </SummaryCard.HeaderActionLink>
+                  </SummaryCard.HeaderActionsListItem>
+                </SummaryCard.HeaderActionsList>
               )}
-              <li className='govuk-summary-card__action'>
-                {' '}
-                <a className='govuk-link' href='#' onClick={e => handleOnClick(e, t('GDS_ACTION_CHANGE'))}>
+              {isSingleEntity(pageReference, getPConnect) && (
+                <SummaryCard.HeaderActions>
+                  <SummaryCard.HeaderActionLink href='#' onClick={e => handleOnClick(e, t('GDS_ACTION_CHANGE'))}>
                   {t('GDS_ACTION_CHANGE')}
-                  <span className='govuk-visually-hidden'>{hiddenText}</span>
-                </a>
-              </li>
-            </ul>
-          </div>
-          <div className='govuk-summary-card__content'>
-            <dl className='govuk-summary-list'>
+                  <VisuallyHidden> {itemName}</VisuallyHidden>
+                  </SummaryCard.HeaderActionLink>
+                </SummaryCard.HeaderActions>
+              )}
+          </SummaryCard.Header>
+          <SummaryCard.Content>
               {formElms.map((field, index) => {
-                const key = new Date().getTime() + index;
-
                 return (
-                  <Fragment key={key}>
-                    <div className='govuk-summary-list__row'>
-                      <dt className='govuk-summary-list__key'>{(field as any).props.label}</dt>
-                      <dd className='govuk-summary-list__value'>{formattedValues[index]}</dd>
-                    </div>
-                  </Fragment>
+                  <SummaryCard.Row key={`${(field as any).props.label}-${index}`}>
+                    <SummaryCard.Term>{(field as any).props.label}</SummaryCard.Term>
+                    <SummaryCard.Value>{formattedValues[index]}</SummaryCard.Value>
+                  </SummaryCard.Row>
                 );
               })}
-            </dl>
-          </div>
-        </div>
+          </SummaryCard.Content>
+        </SummaryCard.Root>
       </Grid>
     </StyledHmrcOdxGdsSummaryCardWrapper>
   );

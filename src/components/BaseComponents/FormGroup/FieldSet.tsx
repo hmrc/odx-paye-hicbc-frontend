@@ -16,7 +16,8 @@ export default function FieldSet({
   children,
   fieldsetElementProps,
   testProps,
-  isAutoCompleteField
+  isAutoCompleteField,
+  fieldId
 }) {
   const { t } = useTranslation();
   const { instructionText } = useContext(DefaultFormContext);
@@ -25,8 +26,10 @@ export default function FieldSet({
   const [errMessage, setErrorMessage] = useState(errorText);
 
   useEffect(() => {
-    const found = checkErrorMsgs(errorMsgs, name);
-    if (!found) {
+    const found = checkErrorMsgs(errorMsgs, fieldId, name);
+    if (found && !errorText) setErrorMessage(found?.message.message);
+
+    if (!found || errorText) {
       setErrorMessage(errorText);
     }
   }, [errorText, errorMsgs]);

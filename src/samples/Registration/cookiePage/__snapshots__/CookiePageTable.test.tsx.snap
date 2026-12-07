@@ -28,142 +28,150 @@ exports[`should render CookiePageTable component. should render CookiePageTable 
     Essential cookies keep your information secure whilst you use this service. We do not need to ask permission to use them.
   </p>
   <div
-    style="overflow-x: auto;"
+    class="scrollable-table-region"
   >
-    <table
-      class="govuk-table"
+    <div
+      aria-labelledby="essential-cookies-we-use-caption"
+      class="scrollable-table-region__content"
+      role="region"
+      tabindex="0"
     >
-      <caption
-        class="govuk-table__caption govuk-table__caption--s"
+      <table
+        class="govuk-table"
       >
-        Essential cookies we use
-      </caption>
-      <thead
-        class="govuk-table__head"
-      >
-        <tr
-          class="govuk-table__row"
+        <caption
+          class="govuk-table__caption govuk-table__caption--s"
+          id="essential-cookies-we-use-caption"
         >
-          <th
-            class="govuk-table__header"
-            scope="col"
-          >
-            Name
-          </th>
-          <th
-            class="govuk-table__header"
-            scope="col"
-          >
-            Purpose
-          </th>
-          <th
-            class="govuk-table__header"
-            scope="col"
-          >
-            Expires
-          </th>
-        </tr>
-      </thead>
-      <tbody
-        class="govuk-table__body"
-      >
-        <tr
-          class="govuk-table__row"
+          Essential cookies we use
+        </caption>
+        <thead
+          class="govuk-table__head"
         >
-          <td
-            class="govuk-table__cell"
+          <tr
+            class="govuk-table__row"
           >
-            AWSALB
-          </td>
-          <td
-            class="govuk-table__cell"
-          >
-            Used to help manage web traffic between a visitors web browser and the application servers that host HMRC services.
-          </td>
-          <td
-            class="govuk-table__cell"
-          >
-            7 days
-          </td>
-        </tr>
-        <tr
-          class="govuk-table__row"
+            <th
+              class="govuk-table__header"
+              scope="col"
+            >
+              Name
+            </th>
+            <th
+              class="govuk-table__header"
+              scope="col"
+            >
+              Purpose
+            </th>
+            <th
+              class="govuk-table__header"
+              scope="col"
+            >
+              Expires
+            </th>
+          </tr>
+        </thead>
+        <tbody
+          class="govuk-table__body"
         >
-          <td
-            class="govuk-table__cell"
+          <tr
+            class="govuk-table__row"
           >
-            AWSALBCORS
-          </td>
-          <td
-            class="govuk-table__cell"
+            <td
+              class="govuk-table__cell"
+            >
+              AWSALB
+            </td>
+            <td
+              class="govuk-table__cell"
+            >
+              Used to help manage web traffic between a visitors web browser and the application servers that host HMRC services.
+            </td>
+            <td
+              class="govuk-table__cell"
+            >
+              7 days
+            </td>
+          </tr>
+          <tr
+            class="govuk-table__row"
           >
-            Used to help manage web traffic between a visitors web browser and the application servers that host HMRC services.
-          </td>
-          <td
-            class="govuk-table__cell"
+            <td
+              class="govuk-table__cell"
+            >
+              AWSALBCORS
+            </td>
+            <td
+              class="govuk-table__cell"
+            >
+              Used to help manage web traffic between a visitors web browser and the application servers that host HMRC services.
+            </td>
+            <td
+              class="govuk-table__cell"
+            >
+              7 days
+            </td>
+          </tr>
+          <tr
+            class="govuk-table__row"
           >
-            7 days
-          </td>
-        </tr>
-        <tr
-          class="govuk-table__row"
-        >
-          <td
-            class="govuk-table__cell"
+            <td
+              class="govuk-table__cell"
+            >
+              JSESSIONID
+            </td>
+            <td
+              class="govuk-table__cell"
+            >
+              Used to identify the visitor’s session information related to the HMRC service being accessed.
+            </td>
+            <td
+              class="govuk-table__cell"
+            >
+              Session
+            </td>
+          </tr>
+          <tr
+            class="govuk-table__row"
           >
-            JSESSIONID
-          </td>
-          <td
-            class="govuk-table__cell"
+            <td
+              class="govuk-table__cell"
+            >
+              PEGAODXDI
+            </td>
+            <td
+              class="govuk-table__cell"
+            >
+              This is used to uniquely identify a device that has interacted with HMRC services and is used for internal security auditing.
+            </td>
+            <td
+              class="govuk-table__cell"
+            >
+              10 years
+            </td>
+          </tr>
+          <tr
+            class="govuk-table__row"
           >
-            Used to identify the visitor’s session information related to the HMRC service being accessed.
-          </td>
-          <td
-            class="govuk-table__cell"
-          >
-            Session
-          </td>
-        </tr>
-        <tr
-          class="govuk-table__row"
-        >
-          <td
-            class="govuk-table__cell"
-          >
-            PEGAODXDI
-          </td>
-          <td
-            class="govuk-table__cell"
-          >
-            This is used to uniquely identify a device that has interacted with HMRC services and is used for internal security auditing.
-          </td>
-          <td
-            class="govuk-table__cell"
-          >
-            10 years
-          </td>
-        </tr>
-        <tr
-          class="govuk-table__row"
-        >
-          <td
-            class="govuk-table__cell"
-          >
-            AKA_A2
-          </td>
-          <td
-            class="govuk-table__cell"
-          >
-            This Akamai cookie is used to help speed up content delivery on websites using adaptive acceleration.
-          </td>
-          <td
-            class="govuk-table__cell"
-          >
-            1 hour
-          </td>
-        </tr>
-      </tbody>
-    </table>
+            <td
+              class="govuk-table__cell"
+            >
+              AKA_A2
+            </td>
+            <td
+              class="govuk-table__cell"
+            >
+              This Akamai cookie is used to help speed up content delivery on websites using adaptive acceleration.
+            </td>
+            <td
+              class="govuk-table__cell"
+            >
+              1 hour
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
   <p
     class="govuk-body"
@@ -206,142 +214,150 @@ exports[`should render CookiePageTable component. should render CookiePageTable 
     Mae cwcis hanfodol yn cadw eich gwybodaeth yn ddiogel tra byddwch yn defnyddio’r gwasanaeth hwn. Nid oes angen i ni ofyn am ganiatâd i’w defnyddio.
   </p>
   <div
-    style="overflow-x: auto;"
+    class="scrollable-table-region"
   >
-    <table
-      class="govuk-table"
+    <div
+      aria-labelledby="cwcis-hanfodol-rydym-yn-eu-defnyddio-caption"
+      class="scrollable-table-region__content"
+      role="region"
+      tabindex="0"
     >
-      <caption
-        class="govuk-table__caption govuk-table__caption--s"
+      <table
+        class="govuk-table"
       >
-        Cwcis hanfodol rydym yn eu defnyddio
-      </caption>
-      <thead
-        class="govuk-table__head"
-      >
-        <tr
-          class="govuk-table__row"
+        <caption
+          class="govuk-table__caption govuk-table__caption--s"
+          id="cwcis-hanfodol-rydym-yn-eu-defnyddio-caption"
         >
-          <th
-            class="govuk-table__header"
-            scope="col"
-          >
-            Enw
-          </th>
-          <th
-            class="govuk-table__header"
-            scope="col"
-          >
-            Pwrpass
-          </th>
-          <th
-            class="govuk-table__header"
-            scope="col"
-          >
-            Yn dod i ben
-          </th>
-        </tr>
-      </thead>
-      <tbody
-        class="govuk-table__body"
-      >
-        <tr
-          class="govuk-table__row"
+          Cwcis hanfodol rydym yn eu defnyddio
+        </caption>
+        <thead
+          class="govuk-table__head"
         >
-          <td
-            class="govuk-table__cell"
+          <tr
+            class="govuk-table__row"
           >
-            AWSALB
-          </td>
-          <td
-            class="govuk-table__cell"
-          >
-            Defnyddir i helpu gyda rheoli traffig dros y we rhwng porwr gwe ymwelydd a’r gweinyddion rhaglennol sy’n cynnal gwasanaethau CThEF.
-          </td>
-          <td
-            class="govuk-table__cell"
-          >
-            7 diwrnod
-          </td>
-        </tr>
-        <tr
-          class="govuk-table__row"
+            <th
+              class="govuk-table__header"
+              scope="col"
+            >
+              Enw
+            </th>
+            <th
+              class="govuk-table__header"
+              scope="col"
+            >
+              Pwrpass
+            </th>
+            <th
+              class="govuk-table__header"
+              scope="col"
+            >
+              Yn dod i ben
+            </th>
+          </tr>
+        </thead>
+        <tbody
+          class="govuk-table__body"
         >
-          <td
-            class="govuk-table__cell"
+          <tr
+            class="govuk-table__row"
           >
-            AWSALBCORS
-          </td>
-          <td
-            class="govuk-table__cell"
+            <td
+              class="govuk-table__cell"
+            >
+              AWSALB
+            </td>
+            <td
+              class="govuk-table__cell"
+            >
+              Defnyddir i helpu gyda rheoli traffig dros y we rhwng porwr gwe ymwelydd a’r gweinyddion rhaglennol sy’n cynnal gwasanaethau CThEF.
+            </td>
+            <td
+              class="govuk-table__cell"
+            >
+              7 diwrnod
+            </td>
+          </tr>
+          <tr
+            class="govuk-table__row"
           >
-            Defnyddir i helpu gyda rheoli traffig dros y we rhwng porwr gwe ymwelydd a’r gweinyddion rhaglennol sy’n cynnal gwasanaethau CThEF.
-          </td>
-          <td
-            class="govuk-table__cell"
+            <td
+              class="govuk-table__cell"
+            >
+              AWSALBCORS
+            </td>
+            <td
+              class="govuk-table__cell"
+            >
+              Defnyddir i helpu gyda rheoli traffig dros y we rhwng porwr gwe ymwelydd a’r gweinyddion rhaglennol sy’n cynnal gwasanaethau CThEF.
+            </td>
+            <td
+              class="govuk-table__cell"
+            >
+              7 diwrnod
+            </td>
+          </tr>
+          <tr
+            class="govuk-table__row"
           >
-            7 diwrnod
-          </td>
-        </tr>
-        <tr
-          class="govuk-table__row"
-        >
-          <td
-            class="govuk-table__cell"
+            <td
+              class="govuk-table__cell"
+            >
+              JSESSIONID
+            </td>
+            <td
+              class="govuk-table__cell"
+            >
+              Defnyddir i adnabod yr wybodaeth am sesiwn yr ymwelydd sy’n ymwneud â’r gwasanaeth gan CThEF a gyrchir.
+            </td>
+            <td
+              class="govuk-table__cell"
+            >
+              Sesiwn
+            </td>
+          </tr>
+          <tr
+            class="govuk-table__row"
           >
-            JSESSIONID
-          </td>
-          <td
-            class="govuk-table__cell"
+            <td
+              class="govuk-table__cell"
+            >
+              PEGAODXDI
+            </td>
+            <td
+              class="govuk-table__cell"
+            >
+              Defnyddir hyn er mwyn adnabod dyfais benodol sydd wedi rhyngweithio â gwasanaethau CThEF. Fe’i defnyddir at ddiben archwiliadau diogelwch mewnol.
+            </td>
+            <td
+              class="govuk-table__cell"
+            >
+              10 mlynedd
+            </td>
+          </tr>
+          <tr
+            class="govuk-table__row"
           >
-            Defnyddir i adnabod yr wybodaeth am sesiwn yr ymwelydd sy’n ymwneud â’r gwasanaeth gan CThEF a gyrchir.
-          </td>
-          <td
-            class="govuk-table__cell"
-          >
-            Sesiwn
-          </td>
-        </tr>
-        <tr
-          class="govuk-table__row"
-        >
-          <td
-            class="govuk-table__cell"
-          >
-            PEGAODXDI
-          </td>
-          <td
-            class="govuk-table__cell"
-          >
-            Defnyddir hyn er mwyn adnabod dyfais benodol sydd wedi rhyngweithio â gwasanaethau CThEF. Fe’i defnyddir at ddiben archwiliadau diogelwch mewnol.
-          </td>
-          <td
-            class="govuk-table__cell"
-          >
-            10 mlynedd
-          </td>
-        </tr>
-        <tr
-          class="govuk-table__row"
-        >
-          <td
-            class="govuk-table__cell"
-          >
-            AKA_A2
-          </td>
-          <td
-            class="govuk-table__cell"
-          >
-            Defnyddir y cwci Akamai hwn i helpu cyflymu’r ddarpariaeth o gynnwys ar wefannau sy’n defnyddio cyflymiad addasol.
-          </td>
-          <td
-            class="govuk-table__cell"
-          >
-            1 awr
-          </td>
-        </tr>
-      </tbody>
-    </table>
+            <td
+              class="govuk-table__cell"
+            >
+              AKA_A2
+            </td>
+            <td
+              class="govuk-table__cell"
+            >
+              Defnyddir y cwci Akamai hwn i helpu cyflymu’r ddarpariaeth o gynnwys ar wefannau sy’n defnyddio cyflymiad addasol.
+            </td>
+            <td
+              class="govuk-table__cell"
+            >
+              1 awr
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
   <p
     class="govuk-body"

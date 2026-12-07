@@ -58,14 +58,14 @@ describe('TimeoutPopup', () => {
     jest.useFakeTimers();
     render(<TimeoutPopup {...defaultProps} />);
     // @ts-ignore
-    await screen.findByText('2_MINUTES.');
+    await screen.findByText('2_MINUTES');
 
     act(() => {
       jest.advanceTimersByTime(60000); // 1 minute to start countdown
     });
     await waitFor(() => {
       // @ts-ignore
-      expect(screen.getByText('1_MINUTE.')).toBeInTheDocument();
+      expect(screen.getByText('1_MINUTE')).toBeInTheDocument();
     });
 
     jest.useRealTimers();
@@ -76,19 +76,42 @@ describe('TimeoutPopup', () => {
     jest.useFakeTimers();
     render(<TimeoutPopup {...defaultProps} />);
     // @ts-ignore
-    await screen.findByText('2_MINUTES.');
+    await screen.findByText('2_MINUTES');
 
     act(() => {
       jest.advanceTimersByTime(60000); // 1 minute to start countdown
     });
     // @ts-ignore
-    await screen.findByText('1_MINUTE.');
+    await screen.findByText('1_MINUTE');
 
     act(() => {
       jest.advanceTimersByTime(1000); // 1 second
     });
     // @ts-ignore
-    await screen.findByText('59 SECONDS.');
+    await screen.findByText('59 SECONDS');
+
+    jest.useRealTimers();
+  });
+
+  it('announces the sign-out message at 1 minute and each 20-second interval', async () => {
+    jest.useFakeTimers();
+    const { container } = render(<TimeoutPopup {...defaultProps} isAuthorised={false} />);
+    const announcement = container.querySelector('.screenreader-content');
+
+    act(() => {
+      jest.advanceTimersByTime(60000);
+    });
+    expect(announcement).toHaveTextContent('FOR_YOUR_SECURITY_WE_WILL_SIGN_YOU_OUT 1_MINUTE');
+
+    for (const remainingSeconds of [40, 20, 0]) {
+      for (let second = 0; second < 20; second += 1) {
+        act(() => {
+          jest.advanceTimersByTime(1000);
+        });
+      }
+      expect(announcement).toHaveTextContent(`FOR_YOUR_SECURITY_WE_WILL_SIGN_YOU_OUT ${remainingSeconds} SECONDS`);
+      expect(announcement).not.toHaveTextContent('FOR_YOUR_SECURITY_WE_WILL_DELETE_YOUR_ANSWER');
+    }
 
     jest.useRealTimers();
   });

@@ -6,7 +6,7 @@ export default function Button(props: React.PropsWithChildren<any>) {
   const { disabled, id, variant, onClick, children, attributes = {} } = props;
 
   const { t } = useTranslation();
-  const [pointerState, setPointerState] = useState<Object>({});
+  const [pointerState, setPointerState] = useState<object>({});
 
   if (!Object.prototype.hasOwnProperty.call(attributes, 'className')) {
     attributes.className = '';
@@ -86,7 +86,6 @@ export default function Button(props: React.PropsWithChildren<any>) {
   }
 
   return (
-    // eslint-disable-next-line react/button-has-type
     <button {...buttonAttributes} onClick={onClick} id={id}>
       {children}
     </button>

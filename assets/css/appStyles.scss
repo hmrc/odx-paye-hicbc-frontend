@@ -1,17 +1,18 @@
-@import '/node_modules/govuk-frontend/dist/govuk/index.scss';
-@import 'node_modules/hmrc-frontend/hmrc/components/header/_header.scss';
-@import 'node_modules/hmrc-frontend/hmrc/components/language-select/_language-select.scss';
-@import 'node_modules/hmrc-frontend/hmrc/components/timeout-dialog/_timeout-dialog.scss';
 @import './location-autocomplete.min.css';
+@import '~hmrc-gds-react-components/styles.css';
 
 .app-claimslist-tag {
-  @include govuk-media-query($from: tablet) {
+  @media (min-width: 40.0625em) {
     float: right;
   }
 }
 
 .app-claimslist .govuk-summary-list__row:last-child {
   border-bottom: 0;
+}
+
+.u-gdsSummaryCard .govuk-summary-list__row:last-child {
+  border-bottom: 1px solid var(--govuk-border-colour, #cecece);
 }
 
 .signout-modal {
@@ -98,4 +99,33 @@ div.MuiGrid-root.MuiGrid-item .govuk-summary-list:last-of-type ~ br {
   100% {
     transform: rotate(360deg);
   }
+}
+
+form#DisplayHICBCCharges, #DisplayHICBC{
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+
+  [data-name="RenderedTemplate"] {
+    margin-block-start: 1rem;
+    grid-column: 1 / -1;
+  }
+  .assignment-link{
+    grid-column: 2;
+    grid-row: 2;
+    margin-left: 30px
+  }
+  .govuk-button-group{
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
+
+.languageToggleContainer {
+  display: flex;
+  flex-grow: 1;
+  justify-content: flex-end;
 }

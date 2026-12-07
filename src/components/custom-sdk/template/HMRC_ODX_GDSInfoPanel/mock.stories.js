@@ -33,7 +33,6 @@ const operatorDetails = {
 
 export default operatorDetails;
 
-// eslint-disable-next-line storybook/prefer-pascal-case
 export const pyReviewRaw = {
   name: 'pyReview',
   type: 'View',

@@ -25,14 +25,7 @@ export default function StartPage(props) {
     });
     if (typeof PCore !== 'undefined') {
       PCore.getEnvironmentInfo().setLocale(`${lang}_GB`);
-      PCore.getLocaleUtils().resetLocaleStore();
-      PCore.getLocaleUtils().loadLocaleResources([
-        PCore.getLocaleUtils().GENERIC_BUNDLE_KEY,
-        '@BASECLASS!DATAPAGE!D_LISTREFERENCEDATABYTYPE',
-        '@BASECLASS!DATAPAGE!D_HICBCREFERENCEDATALISTBYTYPE'
-      ]);
-
-      PCore.getPubSubUtils().publish('languageToggleTriggered', { language: lang, localeRef: [] });
+      PCore.getLocaleUtils().loadLocaleResources(['en-GB', 'cy-GB']);
     }
     if (languageToggleCallback) {
       languageToggleCallback(lang);

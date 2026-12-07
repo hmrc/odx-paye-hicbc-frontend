@@ -3,7 +3,7 @@ import { createContext } from 'react';
 export interface AppContextValues {
   appBacklinkProps: {
     appBacklinkAction?: Function | null;
-    appBacklinkText?: String | null;
+    appBacklinkText?: string | null;
   };
   showLanguageToggle?: boolean;
   serviceParam?: string;
@@ -21,5 +21,4 @@ const AppContext = createContext<AppContextValues>({
   appNameHeader: ''
 });
 
-// eslint-disable-next-line no-restricted-exports
 export { AppContext as default };

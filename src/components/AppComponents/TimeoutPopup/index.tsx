@@ -1,4 +1,4 @@
-import React, { useEffect, useCallback, useReducer } from 'react';
+import { useEffect, useCallback, useReducer, useRef, useLayoutEffect } from 'react';
 import Modal from '../../BaseComponents/Modal/Modal';
 import Button from '../../BaseComponents/Button/Button';
 import { useTranslation } from 'react-i18next';
@@ -27,12 +27,13 @@ export default function TimeoutPopup(props: TimeoutPopupPropTypes) {
     staySignedinHandler,
     signoutHandler,
     autoSignoutHandler,
-    isAuthorised,
     isConfirmationPage,
     staySignedInButtonText,
     signoutButtonText,
     children
   } = props;
+
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const staySignedInCallback = useCallback(
     event => {
@@ -82,9 +83,23 @@ export default function TimeoutPopup(props: TimeoutPopupPropTypes) {
       };
     }
   }, [show]);
+
+  useLayoutEffect(() => {
+    if (show) {
+      previousFocusRef.current = document.activeElement as HTMLElement;
+    }
+  }, [show]);
+
+  useEffect(() => {
+    if (!show && previousFocusRef.current) {
+      previousFocusRef.current.focus();
+      previousFocusRef.current = null;
+    }
+  }, [show]);
+
   function screenReaderContentDisplay() {
     if (!isConfirmationPage) {
-      return isAuthorised ? t('FOR_YOUR_SECURITY_WE_WILL_SIGN_YOU_OUT') : t('FOR_YOUR_SECURITY_WE_WILL_DELETE_YOUR_ANSWER');
+      return t('FOR_YOUR_SECURITY_WE_WILL_SIGN_YOU_OUT');
     } else {
       return t('FOR_YOUR_SECURITY_WE_WILL_AUTOMATICALLY_CLOSE_IN');
     }
@@ -145,15 +160,15 @@ export default function TimeoutPopup(props: TimeoutPopupPropTypes) {
 
     if (countdownStart) {
       if (timeRemaining === 60) {
-        return `${t('1_MINUTE')}.`;
+        return `${t('1_MINUTE')}`;
       } else if (timeRemaining === 1) {
-        return `${timeRemaining} ${t('SECOND')}.`;
+        return `${timeRemaining} ${t('SECOND')}`;
       } else if (timeRemaining < 60 || timeRemaining === 0) {
-        return `${timeRemaining} ${t('SECONDS')}.`;
+        return `${timeRemaining} ${t('SECONDS')}`;
       }
     }
 
-    return `${t('2_MINUTES')}.`;
+    return `${t('2_MINUTES')}`;
   };
 
   if (children) {
@@ -185,12 +200,13 @@ export default function TimeoutPopup(props: TimeoutPopupPropTypes) {
         <p className='govuk-body hmrc-timeout-dialog__message' aria-hidden='true'>
           {`${t('FOR_YOUR_SECURITY_WE_WILL_SIGN_YOU_OUT')} `}
           <span className='hmrc-timeout-dialog__countdown'>{timeoutText()}</span>
+          {'. '}
           {t('YOUR_ANSWERS_WILL_NOT_BE_SAVED')}
         </p>
         <p className='govuk-visually-hidden screenreader-content' aria-live='assertive'>
           {timeoutState.countdownStart
-            ? `${timeoutState.screenReaderCountdown}`
-            : `${t('FOR_YOUR_SECURITY_WE_WILL_SIGN_YOU_OUT')} ${t('2_MINUTES')}.`}
+            ? `${timeoutState.screenReaderCountdown}. `
+            : `${t('FOR_YOUR_SECURITY_WE_WILL_SIGN_YOU_OUT')} ${t('2_MINUTES')}. `}
           {t('YOUR_ANSWERS_WILL_NOT_BE_SAVED')}
         </p>
 

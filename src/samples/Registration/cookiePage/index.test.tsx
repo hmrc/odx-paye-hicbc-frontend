@@ -42,8 +42,10 @@ describe('should render CookiePage component.', () => {
     let asFragment;
 
     await act(async () => {
-      t.result.current.i18n.changeLanguage('cy');
+      await t.result.current.i18n.changeLanguage('cy');
+    });
 
+    await act(async () => {
       const component = render(
         <I18nextProvider i18n={t.result.current.i18n}>
           <CookiePage />

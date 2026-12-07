@@ -5,6 +5,13 @@
   "SAVE_AND_CONTINUE": "Cadw ac yn eich blaen",
   "YOUR_DETAILS": "Eich manylion",
   "PAGE_NOT_WORKING_PROPERLY": "A yw’r dudalen hon yn gweithio’n iawn?",
+  "JUVENILE_ACCESS_DENIED_TITLE": "Nid oes gennych fynediad at y gwasanaeth hwn",
+  "JUVENILE_ACCESS_DENIED_ENQUIRY": "Os oes gennych ymholiad sy’n ymwneud â Thâl Treth Budd-dal Plant Incwm Uchel, gallwch",
+  "JUVENILE_ACCESS_DENIED_HELPLINE": "gysylltu â Gwasanaeth Cwsmeriaid Cymraeg CThEF",
+  "DECEASED_ACCESS_DENIED_TITLE": "Nid oes gennych fynediad at y gwasanaeth hwn",
+  "DECEASED_ACCESS_DENIED_EXPLANATION": "Mae cofnodion CThEF yn dangos bod y person sy’n gysylltiedig â’r cyfrif hwn wedi marw.",
+  "DECEASED_ACCESS_DENIED_HELPLINE": "Cysylltwch â Gwasanaeth Cwsmeriaid Cymraeg CThEF",
+  "DECEASED_ACCESS_DENIED_HELP": "os oes angen help arnoch gyda threth ar ôl i rywun farw.",
   "REGISTRATION_RECEIVED": "Cofrestriad wedi dod i law",
   "DATE_CREATED": "Dyddiad a grëwyd",
 
@@ -43,7 +50,7 @@
   "SIGN_OUT_MESSAGE": "y neges allgofnodi hon",
   "SKIP_TO_MAIN": "Ewch yn syth i’r prif gynnwys",
   "BETA": "Beta",
-  "NEW_SERVICE": "Mae hwn yn wasanaeth newydd",
+  "NEW_SERVICE": "Gwasanaeth newydd yw hwn. Helpwch ni i’w wella a ",
   "FOR": " for ",
   "SUPPORT_LINKS": "Dolenni cymorth",
   "PRIVACY_POLICY": "Polisi preifatrwydd",
@@ -90,13 +97,12 @@
   "GDS_INFO_ITEM_PARTNERSHIP": "",
   "GDS_ACTION_REMOVE": "Tynnu",
   "GDS_ACTION_CHANGE": "Newid",
-  "BANNER_FEEDBACK_1": "bydd eich",
-  "BANNER_FEEDBACK_LINK": "adborth (yn agor tab newydd)",
-  "BANNER_FEEDBACK_2": "yn ein helpu i’w wella",
+  "BANNER_FEEDBACK_LINK": "rhoi eich adborth (yn agor tab newydd).",
   "CLEAR_DATA": "Clear data",
 
   "YOU_ARE_ABOUT_TO_SIGN_OUT": "Rydych ar fin allgofnodi",
   "FOR_YOUR_SECURITY_WE_WILL_SIGN_YOU_OUT": "Er eich diogelwch, byddwn yn eich allgofnodi cyn pen",
+  "FOR_YOUR_SECURITY_WE_WILL_DELETE_YOUR_ANSWER": "Er eich diogelwch, byddwn yn dileu’ch atebion cyn pen",
   "2_MINUTES": "2 o funudau",
   "1_MINUTE": "1 o funudau",
   "SECONDS": "o eiliadau",
@@ -112,6 +118,7 @@
   "COME_BACK_LATER": "Gallwch roi cynnig arall arni neu ddod yn ôl nes ymlaen",
   "RETURN_TO_THE_HOMEPAGE": "Yn ôl i’r hafan",
   "SHUTTER_SERVICE_UNAVAILABLE": "Mae’n ddrwg gennym, nid yw’r gwasanaeth ar gael ar hyn o bryd",
+  "CONTACT_INCOME_TAX_HELPLINE":"Cysylltwch â Gwasanaeth Cwsmeriaid Cymraeg CThEF (yn agor tab newydd).",
   "SHUTTER_USE_SERVICE_LATER_MESSAGE": "Mae’r gwasanaeth hwn all-lein am gyfnod dros dro ar gyfer gwaith cynnal a chadw sydd wedi’i drefnu. Dewch yn ôl yn nes ymlaen.",
   "PORTAL_WARNING_TEXT": "We saved your progress on",
   "PORTAL_WARNING_TEXT2": "and will store your information for 28 days.",
@@ -136,6 +143,10 @@
 
   "WHAT_HAPPENS_NEXT": "Yr hyn sy’n digwydd nesaf",
   "WHAT_YOU_NEED_TO_DO": "Yr hyn y mae angen i chi ei wneud",
+  "YOU_CANNOT_ACCESS_YOUR_ACCOUNT_RIGHT_NOW": "Ni allwn ddangos yr wybodaeth hon ar hyn o bryd",
+  "WE_NEED_TO_CHECK_SOME_DETAILS_MCI": "Mae angen i ni wirio rhai manylion â chi, cyn y gallwch ddefnyddio gwasanaethau CThEF eto.",
+  "CONTACT_THE_INCOME_TAX_HELPLINE": "Cysylltwch â Gwasanaeth Cwsmeriaid Cymraeg CThEF",
+  "SAY_MCI": "a dywedwch ‘MCI’ pan ofynnir i chi pam yr ydych yn ffonio. Bydd y llinell gymorth yn esbonio beth i’w wneud nesaf.",
 
   "YOU_CAN_ALSO": "Gallwch ddarllen rhagor am Hunanasesiad ar ",
   "USE_THE_HMRC_APP": "ap CThEF.",
@@ -200,9 +211,8 @@
   "HM_REVENUE_AND_CUSTOMS": "Gwasanaeth Cwsmeriaid Cymraeg CThEF",
   "UNITED_KINGDOM": "Y Deyrnas Unedig",
 
-  "GET_HELP": "Cael help",
+
   "USE": "Defnyddiwch ",
-  "CONTACT_INCOME_TAX_HELPLINE": "Cysylltwch â Gwasanaeth Cwsmeriaid Cymraeg CThEF (yn agor tab newydd)",
   "SORRY_SERVICE_NOT_AVAILABLE": "Mae’n ddrwg gennym, ond nid yw’r gwasanaeth hwn ar gael",
   "YOU_WILL_USE_SERVICE_LATER": "Byddwch yn gallu defnyddio’r gwasanaeth hwn yn nes ymlaen.",
   "FIND_OUT_HOW_TO": "Os hoffech siarad â rhywun o hyd, dysgwch sut i ",
@@ -237,5 +247,6 @@
   "SIGN_IN": " Mewngofnodi ",
   "FOR_SECURITY_WE_SIGNED_YOU_OUT": "Er eich diogelwch, gwnaethom eich allgofnodi",
   "WE_DID_NOT_SAVE_YOUR_ANSWERS": "Ni wnaethom gadw’ch atebion.",
-  "SIGN_IN_AND_START_AGAIN": "Bydd angen i chi fewngofnodi a dechrau eto i gofrestru ar gyfer y gwasanaeth hwn."
+  "SIGN_IN_AND_START_AGAIN": "Bydd angen i chi fewngofnodi a dechrau eto i gofrestru ar gyfer y gwasanaeth hwn.",
+  "SERVICE_INFORMATION": "Gwybodaeth am y gwasanaeth"
 }

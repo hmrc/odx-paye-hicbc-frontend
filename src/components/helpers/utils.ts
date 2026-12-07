@@ -2,10 +2,27 @@ import { getSdkConfig, logout } from '@pega/auth/lib/sdk-auth-manager';
 import apiConfig from './constants';
 import { getJourneyName } from './journeyRegistry';
 
+export const getSkipLinkHref = () => `${window.location.pathname}${window.location.search}#main-content`;
+
+export const appendServiceNavigation = (url: string) => {
+  if (!url || /(?:[?&])useServiceNavigation(?:[&#]|$)/.test(url)) return url;
+
+  const hashIndex = url.indexOf('#');
+  const urlWithoutHash = hashIndex === -1 ? url : url.slice(0, hashIndex);
+  const hash = hashIndex === -1 ? '' : url.slice(hashIndex);
+  const separator = urlWithoutHash.includes('?') ? '&' : '?';
+
+  return `${urlWithoutHash}${separator}useServiceNavigation${hash}`;
+};
+
+export const appendServiceNavigationToFeedbackUrl = (url: string) =>
+  url?.includes('/feedback/SCAHICBC') ? appendServiceNavigation(url) : url;
+
 export const scrollToTop = () => {
   const position = document.getElementById('#main-content')?.offsetTop || 0;
   document.body.scrollTop = position;
   document.documentElement.scrollTop = position;
+  document.body.focus();
 };
 
 export const GBdate = date => {
@@ -35,19 +52,19 @@ export const getServiceShutteredStatus = async (): Promise<boolean> => {
 
     const url = `${urlConfig}?dataViewParameters=${parameters}`;
     const { invokeCustomRestApi } = PCore.getRestClient();
-    /* eslint-disable */
+
     return invokeCustomRestApi(
       url,
       {
         method: 'GET',
-        body: '',
-        headers: '',
+        body: {},
+        headers: {},
         withoutDefaultHeaders: false
       },
       ''
     )
-      .then((response: ResponseType) => {
-        return response.data.Shuttered;
+      .then((response: any) => {
+        return (response as ResponseType).data.Shuttered;
       })
       .catch((error: Error) => {
         console.log(error);
@@ -131,7 +148,7 @@ export const triggerLogout = (setIsLogout, isAutoSignout: boolean = false) => {
     })
     // @ts-ignore
     .then((response: unknown) => {
-      const logoutUrl = (response as responseType).URLResourcePath2;
+      const logoutUrl = appendServiceNavigationToFeedbackUrl((response as responseType).URLResourcePath2);
 
       logout().then(() => {
         if (logoutUrl) {
@@ -179,3 +196,9 @@ export const getOrdinalSuffix = (num: number): string => {
       return 'TH';
   }
 };
+
+export const fieldIdFormatter = (fieldName: string): string =>
+{
+  const withoutLeadingDot = fieldName.replace(/^\./, '')
+  return withoutLeadingDot.replace(/\./g, '-')
+}

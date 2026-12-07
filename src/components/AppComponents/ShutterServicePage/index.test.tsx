@@ -41,9 +41,10 @@ describe('ShutterServicePage', () => {
       );
     });
 
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Sorry, the service is unavailable');
     expect(screen.getByText('This service is temporarily offline for scheduled maintenance, please come back later.')).toBeInTheDocument();
-    expect(screen.getByText('Contact the Income Tax helpline (opens in new tab)')).toBeInTheDocument();
   });
 
   test('calls setPageTitle on mount', async () => {
@@ -60,6 +61,9 @@ describe('ShutterServicePage', () => {
   test('renders with the correct language based on sessionStorage', async () => {
     await act(async () => {
       t.result.current.i18n.changeLanguage('cy');
+    });
+
+    await act(async () => {
       render(
         <I18nextProvider i18n={t.result.current.i18n}>
           <ShutterServicePage />
@@ -73,13 +77,18 @@ describe('ShutterServicePage', () => {
         'Mae’r gwasanaeth hwn all-lein am gyfnod dros dro ar gyfer gwaith cynnal a chadw sydd wedi’i drefnu. Dewch yn ôl yn nes ymlaen.'
       )
     ).toBeInTheDocument();
-    expect(screen.getByText('Cysylltwch â Gwasanaeth Cwsmeriaid Cymraeg CThEF (yn agor tab newydd)')).toBeInTheDocument();
+
+    expect(
+    screen.getByRole('link', { name: /Cysylltwch/i })
+    ).toBeInTheDocument();
   });
 
   it('should navigate to appropriate income tax helpline page when link is clicked in English.', async () => {
     await act(async () => {
       t.result.current.i18n.changeLanguage('en');
+    });
 
+    await act(async () => {
       render(
         <I18nextProvider i18n={t.result.current.i18n}>
           <ShutterServicePage />
@@ -87,26 +96,31 @@ describe('ShutterServicePage', () => {
       );
     });
 
-    expect(screen.getByRole('link', { name: 'Contact the Income Tax helpline (opens in new tab)' })).toHaveAttribute(
+
+    expect(
+      screen.getByRole('link', { name: /income tax helpline/i })
+    ).toHaveAttribute(
       'href',
       'https://www.gov.uk/government/organisations/hm-revenue-customs/contact/income-tax-enquiries-for-individuals-pensioners-and-employees'
     );
+
   });
 
   it('should navigate to appropriate income tax helpline page when link is clicked in Welsh.', async () => {
     await act(async () => {
       t.result.current.i18n.changeLanguage('cy');
+    });
 
+    await act(async () => {
       render(
         <I18nextProvider i18n={t.result.current.i18n}>
           <ShutterServicePage />
         </I18nextProvider>
       );
     });
-
-    expect(screen.getByRole('link', { name: 'Cysylltwch â Gwasanaeth Cwsmeriaid Cymraeg CThEF (yn agor tab newydd)' })).toHaveAttribute(
+  const link = screen.getByRole('link', { name: /Cysylltwch/i });
+    expect(link).toHaveAttribute(
       'href',
-      'https://www.gov.uk/find-hmrc-contacts/treth-incwm-hunanasesiad-a-mwy'
-    );
+      'https://www.gov.uk/find-hmrc-contacts/treth-incwm-hunanasesiad-a-mwy');
   });
 });

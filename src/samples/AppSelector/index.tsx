@@ -9,12 +9,8 @@ import Registration from '../Registration/index';
 import setPageTitle from '../../components/helpers/setPageTitleHelpers';
 import ProtectedRoute from '../../components/HOC/ProtectedRoute';
 import AppWrapper from '../../components/AppComponents/AppWrapper';
-import StartPage from '../Registration/StartPage';
 import Accessibility from '../Registration/AccessibilityPage';
 import CookiePage from '../Registration/cookiePage';
-import GOVUKHeader from '../../components/AppComponents/GOVUKHeader';
-import AppFooter from '../../components/AppComponents/AppFooter';
-import MainWrapper from '../../components/BaseComponents/MainWrapper';
 import LogoutConfirmationPage from '../../components/AppComponents/LogoutConfirmationPage';
 
 const AppSelector = () => {
@@ -54,9 +50,9 @@ const AppSelector = () => {
           <>
             <GOVUKHeader isFullWidth={false} />
             <div className='govuk-width-container'>
-              <MainWrapper>
+              <PageTemplate.Main>
                 <StartPage />
-              </MainWrapper>
+              </PageTemplate.Main>
             </div>
             <AppFooter />
           </>
@@ -65,6 +61,7 @@ const AppSelector = () => {
 
       {/* Registration flow - protected - requires Government Gateway authentication */}
       <Route path='/registration' element={<ProtectedRoute component={Registration} journeyName='registration' />} />
+      <Route path='/cannot-access-account' element={<ProtectedRoute component={Registration} journeyName='registration' />} />
 
       <Route
         path='/cookies'

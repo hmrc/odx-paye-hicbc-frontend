@@ -9,7 +9,6 @@ import ChangeLink from './src/components/custom-sdk/field/ChangeLink/';
 import { RadioButtonGroupWrapper } from 'hmrc-dxapi-components-package';
 import TemplateDefaultForm from './src/components/override-sdk/template/DefaultForm/';
 import InfraAssignmentCard from './src/components/override-sdk/infra/AssignmentCard/';
-import InfraActionButtons from './src/components/override-sdk/infra/ActionButtons/';
 import InfraAssignment from './src/components/override-sdk/infra/Assignment/';
 import InfraFlowContainer from './src/components/override-sdk/infra/FlowContainer/';
 import FieldPhone from './src/components/override-sdk/field/Phone/';
@@ -35,7 +34,7 @@ import { SimpleTableManual } from 'hmrc-dxapi-components-package';
 import SimpleTableOverride from './src/components/override-sdk/template/SimpleTable/';
 import FieldGroupList from './src/components/override-sdk/designSystemExtension/FieldGroupList';
 import HmrcOdxGdsAssignmentLink from './src/components/custom-sdk/field/HMRC_ODX_GDSAssignmentLink/';
-import { HmrcOdxExtendedDate } from 'hmrc-dxapi-components-package';
+import { ActionButtons, HmrcOdxExtendedDate, HmrcOdxButton, HmrcOdxActionButtonsPortal, HmrcOdxNavigationLink } from 'hmrc-dxapi-components-package';
 import { DefaultFormContext, ReadOnlyDefaultFormContext } from './src/components/helpers/HMRCAppContext';
 import useIsOnlyField from './src/components/helpers/hooks/QuestionDisplayHooks';
 /* import end - DO NOT REMOVE */
@@ -60,7 +59,7 @@ const localSdkComponentMap = {
   DefaultForm: TemplateDefaultForm,
   Assignment: InfraAssignment,
   AssignmentCard: InfraAssignmentCard,
-  ActionButtons: InfraActionButtons,
+  ActionButtons,
   FlowContainer: InfraFlowContainer,
   HMRC_ODX_PhoneNumber: FieldPhone,
   View: InfraView,
@@ -83,7 +82,10 @@ const localSdkComponentMap = {
   SimpleTable: SimpleTableOverride,
   SimpleTableManual,
   FieldGroupList,
-  HMRC_ODX_ExtendedDate: HmrcOdxExtendedDate
+  HMRC_ODX_ExtendedDate: HmrcOdxExtendedDate,
+  HMRC_ODX_Button: HmrcOdxButton,
+  HMRC_ODX_ActionButtonsPortal: HmrcOdxActionButtonsPortal,
+  HMRC_ODX_NavigationLink: HmrcOdxNavigationLink
 
   /* map end - DO NOT REMOVE */
 };

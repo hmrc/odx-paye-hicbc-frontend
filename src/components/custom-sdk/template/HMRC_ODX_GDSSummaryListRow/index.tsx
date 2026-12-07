@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
 import { isSingleEntity } from '../../../helpers/utils';
+import { SummaryList } from 'hmrc-gds-react-components';
 
 export default function HmrcOdxGdsSummaryListRow(props) {
   const { children, getPConnect } = props;
@@ -18,7 +19,10 @@ export default function HmrcOdxGdsSummaryListRow(props) {
   }, [children[0]]);
 
   useEffect(() => {
-    setPageValues(PCore.getStoreValue(pageReference, '', pConn.getContextName()));
+    const readFromStore = () => {
+      setPageValues(PCore.getStoreValue(pageReference, '', pConn.getContextName()));
+    }
+    return PCore.getStore().subscribe(readFromStore);
   }, [pageReference]);
 
   const handleOnClick = (event, action: string) => {
@@ -40,32 +44,34 @@ export default function HmrcOdxGdsSummaryListRow(props) {
   const hiddenText = pageValues?.SummaryListActionLinkHiddenText ?? pageValues.SummaryListValue;
 
   return (
-    <div className='govuk-summary-list__row'>
-      <dt className='govuk-summary-list__key govuk-!-font-weight-regular'>{pageValues?.SummaryListValue}</dt>
-      <dd className='govuk-summary-list__actions'>
-        {isSingleEntity(pageReference, getPConnect) ? (
-          <a className='govuk-link' href='#' onClick={e => handleOnClick(e, 'change')}>
-            {t('GDS_ACTION_CHANGE')}
-            <span className='govuk-visually-hidden'>{hiddenText}</span>
-          </a>
-        ) : (
-          <ul className='govuk-summary-list__actions-list'>
-            <li className='govuk-summary-list__actions-list-item'>
-              <a className='govuk-link' href='#' onClick={e => handleOnClick(e, 'remove')}>
-                {t('GDS_ACTION_REMOVE')}
-                <span className='govuk-visually-hidden'>{hiddenText}</span>
-              </a>
-            </li>
-            <li className='govuk-summary-list__actions-list-item'>
-              <a className='govuk-link' href='#' onClick={e => handleOnClick(e, 'change')}>
-                {t('GDS_ACTION_CHANGE')}
-                <span className='govuk-visually-hidden'>{hiddenText}</span>
-              </a>
-            </li>
-          </ul>
-        )}
-      </dd>
-    </div>
+    <SummaryList.Row>
+      <SummaryList.Term className='govuk-!-font-weight-regular'>{pageValues?.SummaryListValue}</SummaryList.Term>
+      {isSingleEntity(pageReference, getPConnect) ? (
+        <SummaryList.Actions>
+          <SummaryList.ActionLink href='#' onClick={e => handleOnClick(e, 'change')}>
+          {t('GDS_ACTION_CHANGE')}
+          <span className='govuk-visually-hidden'>{hiddenText}</span>
+          </SummaryList.ActionLink>
+        </SummaryList.Actions>
+      ) : (
+        <SummaryList.Actions>
+          <SummaryList.ActionsList>
+            <SummaryList.ActionsListItem>
+              <SummaryList.ActionLink href='#' onClick={e => handleOnClick(e, 'remove')}>
+              {t('GDS_ACTION_REMOVE')}
+              <span className='govuk-visually-hidden'>{hiddenText}</span>
+              </SummaryList.ActionLink>
+            </SummaryList.ActionsListItem>
+            <SummaryList.ActionsListItem>
+              <SummaryList.ActionLink href='#' onClick={e => handleOnClick(e, 'change')}>
+              {t('GDS_ACTION_CHANGE')}
+              <span className='govuk-visually-hidden'>{hiddenText}</span>
+              </SummaryList.ActionLink>
+            </SummaryList.ActionsListItem>
+          </SummaryList.ActionsList>
+        </SummaryList.Actions>
+      )}
+    </SummaryList.Row>
   );
 }
 

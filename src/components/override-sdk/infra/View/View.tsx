@@ -1,4 +1,3 @@
-import React, { useEffect } from 'react';
 import PropTypes from 'prop-types';
 // import { FieldGroup } from "@pega/cosmos-react-core";
 // import { LazyMap as LazyComponentMap } from "../../components_map";
@@ -26,20 +25,9 @@ const NO_HEADER_TEMPLATES = [
   'Confirmation'
 ];
 
-declare const PCore: any;
 export default function View(props) {
   const { children, template, getPConnect, mode, visibility, name: pageName } = props;
   let { label, showLabel = false } = props;
-
-  // call the locale reference api when we toggle the languge from English to Welsh
-  useEffect(() => {
-    PCore.getPubSubUtils().subscribe('languageToggleTriggered', locale => {
-      if (!locale.localeRef.includes(props.localeReference)) {
-        locale.localeRef.push(props.localeReference);
-        // PCore.getLocaleUtils().loadLocaleResources([props.localeReference]);
-      }
-    });
-  }, []);
 
   // Get the inherited props from the parent to determine label settings. For 8.6, this is only for embedded data form views
   // Putting this logic here instead of copy/paste in every Form template index.js
@@ -85,12 +73,7 @@ export default function View(props) {
       //   </FieldGroup>
       // );
       RenderedTemplate = (
-        <div
-          data-name='RenderedTemplate'
-          data-template-type={template}
-          /* name */ id='label'
-          style={{ marginBlockStart: '1rem' }}
-        >
+        <div data-name='RenderedTemplate' data-template-type={template} /* name */ id='label' style={{ marginBlockStart: '1rem' }}>
           {RenderedTemplate}
         </div>
       );
@@ -98,9 +81,7 @@ export default function View(props) {
 
     return (
       <>
-        {showLabel && !NO_HEADER_TEMPLATES.includes(template) && label && label !== ' ' && (
-          <h2 className='govuk-heading-m'>{label}</h2>
-        )}
+        {showLabel && !NO_HEADER_TEMPLATES.includes(template) && label && label !== ' ' && <h2 className='govuk-heading-m'>{label}</h2>}
         {RenderedTemplate}
       </>
     );
@@ -123,10 +104,7 @@ View.defaultProps = {
 };
 
 View.propTypes = {
-  children: PropTypes.oneOfType([
-    PropTypes.arrayOf(PropTypes.node),
-    PropTypes.array
-  ]) /* array might be empty */,
+  children: PropTypes.oneOfType([PropTypes.arrayOf(PropTypes.node), PropTypes.array]) /* array might be empty */,
   template: PropTypes.string /* .isRequired */,
   getPConnect: PropTypes.func.isRequired,
   label: PropTypes.string,

@@ -10,7 +10,7 @@ interface HmrcOdxGdsCheckAnswersPageProps extends PConnProps {
   // If any, enter additional props that only exist on this componentName
   NumCols?: string;
   instructions?: string;
-  // eslint-disable-next-line react/no-unused-prop-types
+
   children: any[];
 }
 
@@ -40,8 +40,7 @@ export default function HmrcOdxGdsCheckAnswersPage(props: HmrcOdxGdsCheckAnswers
   }
 
   const arChildren = getPConnect().getChildren()[0].getPConnect().getChildren();
-  const dfChildren = arChildren.map((kid, idx) => {
-    kid.key = idx;
+  const dfChildren = arChildren.map(kid => {
     // @ts-ignore
     return getPConnect().createComponent(kid.getPConnect().getRawMetadata());
   });
@@ -55,12 +54,12 @@ export default function HmrcOdxGdsCheckAnswersPage(props: HmrcOdxGdsCheckAnswers
 
   async function navigateToStep(event: MouseEvent, stepId: string) {
     event.preventDefault();
-    const initialValue = '';
-    const isImplicit = false;
+    const pConn = getPConnect();
+    const actions = pConn.getActionsApi();
+    actions.updateFieldValue('.NextStep', stepId);
+    actions.finishAssignment(containerItemID);
     // resetting Back button control on click of 'Change'
     sessionStorage.setItem('overrideControl', 'false');
-    getPConnect().setValue('.NextStep', stepId, initialValue, isImplicit);
-    getPConnect().getActionsApi().finishAssignment(containerItemID);
   }
 
   function updateHTML(htmlContent) {
@@ -143,7 +142,6 @@ export default function HmrcOdxGdsCheckAnswersPage(props: HmrcOdxGdsCheckAnswers
     }
   }
 
-  // eslint-disable-next-line sonarjs/cognitive-complexity
   useEffect(() => {
     if (dfChildrenContainerRef.current) {
       const checkChildren = () => {
@@ -196,7 +194,7 @@ export default function HmrcOdxGdsCheckAnswersPage(props: HmrcOdxGdsCheckAnswers
         {instructions && (
           <div className='psdk-default-form-instruction-text'>
             {/* server performs sanitization method for instructions html content */}
-            {/* eslint-disable react/no-danger */}
+            {}
             <div key='instructions' dangerouslySetInnerHTML={{ __html: instructions }} />
           </div>
         )}

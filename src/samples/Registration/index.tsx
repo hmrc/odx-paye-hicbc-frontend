@@ -1,6 +1,6 @@
 // @ts-nocheck - TypeScript type checking to be added soon
 import React, { FunctionComponent, useState, useEffect } from 'react';
-import { render } from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { useTranslation } from 'react-i18next';
 
 import StoreContext from '@pega/react-sdk-components/lib/bridge/Context/StoreContext';
@@ -16,29 +16,32 @@ import { initTimeout, staySignedIn } from '../../components/AppComponents/Timeou
 import LoadingWrapper from '../../components/AppComponents/LoadingSpinner/LoadingWrapper';
 
 import UserPortal from './UserPortal';
-import AskHMRC from '../../components/AppComponents/AskHMRC';
 import CaseDetails from '../../components/AppComponents/Landing/CaseDetails';
-import setPageTitle, { registerServiceName } from '../../components/helpers/setPageTitleHelpers';
+import { registerServiceName } from '../../components/helpers/setPageTitleHelpers';
 import TimeoutPopup from '../../components/AppComponents/TimeoutPopup';
 
 import { getSdkComponentMap } from '@pega/react-sdk-components/lib/bridge/helpers/sdk_component_map';
 import localSdkComponentMap from '../../../sdk-local-component-map';
-import { checkCookie, setCookie } from '../../components/helpers/cookie';
 import ShutterServicePage from '../../components/AppComponents/ShutterServicePage';
 // import ShutteredServiceWrapper from '../../components/AppComponents/ShutterServicePage/ShutteredServiceWrapper';
 // import useServiceShuttered from '../../components/helpers/hooks/useServiceShuttered';
 // import toggleNotificationProcess from '../../components/helpers/toggleNotificationLanguage';
-import { triggerLogout, checkStatus, getCaseId } from '../../components/helpers/utils';
+import { triggerLogout, getCaseId, scrollToTop, getSkipLinkHref } from '../../components/helpers/utils';
 import ApiServiceNotAvailable from '../../components/AppComponents/ApiErrorServiceNotAvailable';
+import DeceasedAccessDenied from '../../components/AppComponents/DeceasedAccessDenied';
+import JuvenileAccessDenied from '../../components/AppComponents/JuvenileAccessDenied';
 import { setJourneyName } from '../../components/helpers/journeyRegistry';
 import { TIMEOUT_115_SECONDS } from '../../components/helpers/constants';
 import SummaryPage from '../../components/AppComponents/SummaryPage';
-import checkAuthAndRedirectIfTens from '../../components/helpers/checkAuthAndRedirectIfTens';
+import { checkAuthAndRedirectByActionType, PegaAppProvider } from 'hmrc-dxapi-components-package';
+import { PageTemplate } from 'hmrc-gds-react-components';
 
 // import StartPage from './StartPage';
 
 declare const myLoadMashup: any;
 let millisecondsTillSignout = TIMEOUT_115_SECONDS;
+let reactRoot: any = null;
+let reactRootTarget: Element | null = null;
 
 const Registration: FunctionComponent<any> = ({ journeyName }) => {
   const [pConn, setPConn] = useState<any>(null);
@@ -49,9 +52,11 @@ const Registration: FunctionComponent<any> = ({ journeyName }) => {
   // const [loadingInProgressRegistration, setLoadingInProgressRegistration] = useState(true);
   const [showTimeoutModal, setShowTimeoutModal] = useState(false);
   const [serviceNotAvailable, setServiceNotAvailable] = useState(false);
+  const [deceasedAccessDenied, setDeceasedAccessDenied] = useState(false);
+  const [juvenileAccessDenied, setJuvenileAccessDenied] = useState(false);
   const [shutterServicePage, setShutterServicePage] = useState(false);
   const [showPortalBanner, setShowPortalBanner] = useState(false);
-  // eslint-disable-next-line no-unused-vars, @typescript-eslint/no-unused-vars
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [assignmentPConn, setAssignmentPConn] = useState(null);
   const [inprogressRegistration, setInprogressRegistration] = useState([]);
   const [isLogout, setIsLogout] = useState(false);
@@ -66,8 +71,6 @@ const Registration: FunctionComponent<any> = ({ journeyName }) => {
   // This needs to be changed in future when we handle the shutter for multiple service, for now this one's for single service
   const featureID = 'HICBC';
   const featureType = 'Service';
-  const caseStatusForRestrictedUser = 'resolved-rejectedvulnerable';
-  const caseStatusForAlreadyRegisteredUser = 'resolved-rejectedutrexists';
 
   function resetAppDisplay() {
     setShowUserPortal(false);
@@ -118,7 +121,6 @@ const Registration: FunctionComponent<any> = ({ journeyName }) => {
             },
             'summarypageLanguageChange'
           );
-
           resetAppDisplay();
           setShowResolutionScreen(true);
         })
@@ -144,9 +146,6 @@ const Registration: FunctionComponent<any> = ({ journeyName }) => {
   registerServiceName(serviceName);
   setJourneyName(journeyName);
 
-  useEffect(() => {
-    setPageTitle();
-  }, [showUserPortal, bShowPega, bShowResolutionScreen, serviceName]);
   function createCase() {
     displayPega();
 
@@ -154,13 +153,9 @@ const Registration: FunctionComponent<any> = ({ journeyName }) => {
     startingFields = {
       NotificationLanguage: sessionStorage.getItem('rsdk_locale')?.slice(0, 2) || 'en'
     };
-    PCore.getMashupApi()
-      .createCase('HMRC-HICBC-Work-Registration', PCore.getConstants().APP.APP, {
-        startingFields
-      })
-      .then(() => {
-        const status = checkStatus();
-      });
+    PCore.getMashupApi().createCase('HMRC-HICBC-Work-Registration', PCore.getConstants().APP.APP, {
+      startingFields
+    });
   }
 
   function closeContainer() {
@@ -313,19 +308,10 @@ const Registration: FunctionComponent<any> = ({ journeyName }) => {
   }
 
   // Function to force re-render the pega Root component
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const forceRefreshRootComponent = () => {
-    // eslint-disable-next-line @typescript-eslint/no-use-before-define
     initialRender(rootProps);
   };
-
-  useEffect(() => {
-    if (Object.keys(rootProps).length) {
-      PCore.getPubSubUtils().subscribe('forceRefreshRootComponent', forceRefreshRootComponent, 'forceRefreshRootComponent');
-    }
-    return () => {
-      PCore?.getPubSubUtils().unsubscribe('forceRefreshRootComponent', 'forceRefreshRootComponent');
-    };
-  }, [rootProps]);
 
   /**
    * Callback from onPCoreReady that's called once the top-level render object
@@ -359,7 +345,20 @@ const Registration: FunctionComponent<any> = ({ journeyName }) => {
     const theComponent = <Component {...props} portalTarget={portalTarget} styleSheetTarget={styleSheetTarget} />;
 
     // Initial render of component passed in (which should be a RootContainer)
-    render(<React.Fragment>{theComponent}</React.Fragment>, target);
+    if (!target) {
+      return;
+    }
+
+    if (!reactRoot || reactRootTarget !== target) {
+      reactRoot = createRoot(target);
+      reactRootTarget = target;
+    }
+
+    reactRoot.render(
+      <PegaAppProvider localSdkComponentMap={localSdkComponentMap}>
+        <React.Fragment>{theComponent}</React.Fragment>
+      </PegaAppProvider>
+    );
   }
   // const isShutteredService = useServiceShuttered();
   const handleStartReg = () => {
@@ -367,24 +366,18 @@ const Registration: FunctionComponent<any> = ({ journeyName }) => {
       return;
     }
 
-    /* Functionality to set the device id in the header for use in CIP.
-    Device id is unique and will be stored on the user device / browser cookie */
-    const COOKIE_PEGAODXDI = 'pegaodxdi';
-    let deviceID = checkCookie(COOKIE_PEGAODXDI);
-    if (deviceID) {
-      setCookie(COOKIE_PEGAODXDI, deviceID, 3650);
-      PCore.getRestClient().getHeaderProcessor().registerHeader('deviceid', deviceID);
+    const pyAssignmentID = sessionStorage.getItem('assignmentID');
+    if (pyAssignmentID && pyAssignmentID !== 'undefined') {
+      PCore.getMashupApi()
+        .openAssignment(pyAssignmentID)
+        .then(() => {
+          scrollToTop();
+        })
+        .catch((err: Error) => console.log('Error : ', err));
+      sessionStorage.removeItem('assignmentID');
     } else {
-      PCore.getDataPageUtils()
-        .getPageDataAsync('D_UserSession', 'root')
-        .then(res => {
-          deviceID = res.DeviceId;
-          setCookie(COOKIE_PEGAODXDI, deviceID, 3650);
-          PCore.getRestClient().getHeaderProcessor().registerHeader('deviceid', deviceID);
-        });
+      PCore.getMashupApi().createCase('HMRC-HICBC-Work-Registration', PCore.getConstants().APP.APP);
     }
-
-    PCore.getMashupApi().createCase('HMRC-HICBC-Work-Registration', PCore.getConstants().APP.APP);
     setShowPega(true);
   };
 
@@ -394,7 +387,14 @@ const Registration: FunctionComponent<any> = ({ journeyName }) => {
   function startMashup() {
     // NOTE: When loadMashup is complete, this will be called.
     PCore.onPCoreReady(async renderObj => {
-      if (await checkAuthAndRedirectIfTens()) {
+      const action = await checkAuthAndRedirectByActionType();
+      if (action) {
+        if (typeof action === 'string' && action.toUpperCase() === 'DECEASED') {
+          setDeceasedAccessDenied(true);
+        }
+        if (typeof action === 'string' && action?.toUpperCase() === 'JUVENILE') {
+          setJuvenileAccessDenied(true);
+        }
         return;
       }
       // Check that we're seeing the PCore version we expect
@@ -419,63 +419,42 @@ const Registration: FunctionComponent<any> = ({ journeyName }) => {
 
       // TODO : Consider refactoring 'en_GB' reference as this may need to be set elsewhere
       PCore.getEnvironmentInfo().setLocale(sessionStorage.getItem('rsdk_locale') || 'en_GB');
-      // PCore.getLocaleUtils().resetLocaleStore();
-      // PCore.getLocaleUtils().loadLocaleResources([
-      //   PCore.getLocaleUtils().GENERIC_BUNDLE_KEY,
-      //   '@BASECLASS!DATAPAGE!D_LISTREFERENCEDATABYTYPE'
-      // ]);
+      PCore.getLocaleUtils().resetLocaleStore();
+      await PCore.getLocaleUtils().loadLocaleResources(['en-GB', 'cy-GB']);
+
       setRootProps(renderObj);
       initialRender(renderObj);
 
       // operatorId = PCore.getEnvironmentInfo().getOperatorIdentifier();
 
-      /* Functionality to set the device id in the header for use in CIP.
-      Device id is unique and will be stored on the user device / browser cookie */
-      const COOKIE_PEGAODXDI = 'pegaodxdi';
-      let deviceID = checkCookie(COOKIE_PEGAODXDI);
-      if (deviceID) {
-        setCookie(COOKIE_PEGAODXDI, deviceID, 3650);
-        PCore.getRestClient().getHeaderProcessor().registerHeader('deviceid', deviceID);
-      } else {
-        PCore.getDataPageUtils()
-          .getPageDataAsync('D_UserSession', 'root')
-          .then(res => {
-            deviceID = res.DeviceId;
-            setCookie(COOKIE_PEGAODXDI, deviceID, 3650);
-            PCore.getRestClient().getHeaderProcessor().registerHeader('deviceid', deviceID);
-          });
-      }
       // fetchInProgressRegistrationData(); //original
-    });
-
-    // Initialize the SdkComponentMap (local and pega-provided)
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
-    getSdkComponentMap(localSdkComponentMap).then((theComponentMap: any) => {
-      // eslint-disable-next-line no-console
-      console.log(`SdkComponentMap initialized`);
-    });
-    PCore.getDataPageUtils()
-      .getPageDataAsync('D_ShutterLookup', 'root', {
-        FeatureID: featureID,
-        FeatureType: featureType
-      })
-      .then(resp => {
-        const isShuttered = resp.Shuttered;
-        if (isShuttered) {
-          setShutterServicePage(true);
-          resetAppDisplay();
-        } else {
-          setShutterServicePage(false);
-          displayUserPortal();
-          // BUG-12417 - to call create cases when shuttering is disabled
-          handleStartReg();
-          setShowPega(true);
-        }
-      })
-      .catch(err => {
-        // eslint-disable-next-line no-console
-        console.error(err);
+      // Initialize the SdkComponentMap (local and pega-provided)
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      getSdkComponentMap(localSdkComponentMap).then((theComponentMap: any) => {
+        console.log(`SdkComponentMap initialized`);
       });
+      PCore.getDataPageUtils()
+        .getPageDataAsync('D_ShutterLookup', 'root', {
+          FeatureID: featureID,
+          FeatureType: featureType
+        })
+        .then(resp => {
+          const isShuttered = resp.Shuttered;
+          if (isShuttered) {
+            setShutterServicePage(true);
+            resetAppDisplay();
+          } else {
+            setShutterServicePage(false);
+            displayUserPortal();
+            // BUG-12417 - to call create cases when shuttering is disabled
+            handleStartReg();
+            setShowPega(true);
+          }
+        })
+        .catch(err => {
+          console.error(err);
+        });
+    });
 
     // load the Mashup and handle the onPCoreEntry response that establishes the
     //  top level Pega root element (likely a RootContainer)
@@ -511,6 +490,9 @@ const Registration: FunctionComponent<any> = ({ journeyName }) => {
 
       PCore?.getPubSubUtils().unsubscribe('closeContainer');
       PCore?.getPubSubUtils().unsubscribe(PCore.getConstants().PUB_SUB_EVENTS.CASE_EVENTS.END_OF_ASSIGNMENT_PROCESSING, 'assignmentFinished');
+      reactRoot?.unmount();
+      reactRoot = null;
+      reactRootTarget = null;
     };
   }, []);
 
@@ -519,14 +501,14 @@ const Registration: FunctionComponent<any> = ({ journeyName }) => {
     triggerLogout(setIsLogout);
   }
 
-  const handleStaySignIn = (e?) => {
-    e?.preventDefault();
-    setShowSignoutModal(false);
-    // Extends manual signout popup 'stay signed in' to reset the automatic timeout timer also
-    staySignedIn(setShowTimeoutModal, 'D_RegistrantWorkAssignmentHICBCCases', null, false, true, bShowResolutionScreen, {
-      CaseType: 'HMRC-HICBC-Work-Registration'
-    });
-  };
+  // const handleStaySignIn = (e?) => {
+  //   e?.preventDefault();
+  //   setShowSignoutModal(false);
+  //   // Extends manual signout popup 'stay signed in' to reset the automatic timeout timer also
+  //   staySignedIn(setShowTimeoutModal, 'D_RegistrantWorkAssignmentHICBCCases', null, false, true, bShowResolutionScreen, {
+  //     CaseType: 'HMRC-HICBC-Work-Registration'
+  //   });
+  // };
 
   const handleCaseContinue = () => {
     setShowUserPortal(false);
@@ -537,6 +519,10 @@ const Registration: FunctionComponent<any> = ({ journeyName }) => {
       return <ApiServiceNotAvailable />;
     } else if (shutterServicePage) {
       return <ShutterServicePage />;
+    } else if (juvenileAccessDenied) {
+      return <JuvenileAccessDenied />;
+    } else if (deceasedAccessDenied) {
+      return <DeceasedAccessDenied />;
     } else if (bShowResolutionScreen) {
       return (
         <SummaryPage
@@ -552,21 +538,17 @@ const Registration: FunctionComponent<any> = ({ journeyName }) => {
             <div id='pega-root'></div>
           </div>
           <LoadingWrapper pageIsLoading={!pageContentReady} spinnerProps={{ bottomText: t('LOADING'), size: '30px', label: t('LOADING') }}>
-            {showUserPortal && (
+            {showUserPortal && inprogressRegistration.length > 0 && (
               <UserPortal showPortalBanner={showPortalBanner} isLogout={isLogout}>
-                {inprogressRegistration.length > 0 && (
-                  <>
-                    <CaseDetails
-                      thePConn={pConn}
-                      data={inprogressRegistration}
-                      rowClickAction='OpenAssignment'
-                      buttonContent={t('CONTINUE_YOUR_REGISTRATION')}
-                      title={t('YOUR_REGISTRATION')}
-                      handleCaseContinue={handleCaseContinue}
-                    />
-                    <AskHMRC />
-                  </>
-                )}
+                <CaseDetails
+                  thePConn={pConn}
+                  data={inprogressRegistration}
+                  rowClickAction='OpenAssignment'
+                  buttonContent={t('CONTINUE_YOUR_REGISTRATION')}
+                  title={t('YOUR_REGISTRATION')}
+                  handleCaseContinue={handleCaseContinue}
+                  className='govuk-!-padding-bottom-9'
+                />
               </UserPortal>
             )}
           </LoadingWrapper>
@@ -595,17 +577,16 @@ const Registration: FunctionComponent<any> = ({ journeyName }) => {
         }}
       />
 
-      <AppHeader
-        handleSignout={handleSignout}
-        appname={t('HICBC_HOMEPAGE_HEADING')}
-        hasLanguageToggle
-        isPegaApp={bShowPega}
-        // languageToggleCallback={toggleNotificationProcess({ en: 'SwitchLanguageToEnglish', cy: 'SwitchLanguageToWelsh' }, assignmentPConn)}
-      />
-      <div className='govuk-width-container'>{renderContent()}</div>
-
-
-      <AppFooter />
+      <PageTemplate.Root>
+        <PageTemplate.SkipLink href={getSkipLinkHref()}>{t('SKIP_TO_MAIN')}</PageTemplate.SkipLink>
+        <PageTemplate.Header>
+          <AppHeader handleSignout={handleSignout} appname={t('HICBC_HOMEPAGE_HEADING')} hasLanguageToggle isPegaApp={bShowPega} />
+        </PageTemplate.Header>
+        <PageTemplate.WidthContainer>{renderContent()}</PageTemplate.WidthContainer>
+        <PageTemplate.Footer>
+          <AppFooter />
+        </PageTemplate.Footer>
+      </PageTemplate.Root>
     </>
   );
 };

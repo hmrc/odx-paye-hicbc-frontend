@@ -5,6 +5,13 @@
   "SAVE_AND_CONTINUE": "Save and continue",
   "YOUR_DETAILS": "Your details",
   "PAGE_NOT_WORKING_PROPERLY": "Is this page not working properly?",
+  "DECEASED_ACCESS_DENIED_TITLE": "You do not have access to this service",
+  "DECEASED_ACCESS_DENIED_EXPLANATION": "HMRC records show that the person associated with this account is deceased.",
+  "DECEASED_ACCESS_DENIED_HELPLINE": "Contact the Income Tax helpline",
+  "DECEASED_ACCESS_DENIED_HELP": "if you need help with tax after someone has died.",
+  "JUVENILE_ACCESS_DENIED_TITLE": "You do not have access to this service",
+  "JUVENILE_ACCESS_DENIED_ENQUIRY": "If you have an enquiry relating to the High Income Child Benefit Charge, you can",
+  "JUVENILE_ACCESS_DENIED_HELPLINE": "contact the Income Tax helpline",
   "REGISTRATION_RECEIVED": "Registration received",
   "DATE_CREATED": "Date created",
 
@@ -42,7 +49,7 @@
   "SIGN_OUT_MESSAGE": "this sign out message",
   "SKIP_TO_MAIN": "Skip to main content",
   "BETA": "Beta",
-  "NEW_SERVICE": "This is a new service",
+  "NEW_SERVICE": "This is a new service. Help us improve it and",
   "FOR": " for ",
   "SUPPORT_LINKS": "Support links",
   "PRIVACY_POLICY": "Privacy policy",
@@ -89,14 +96,13 @@
   "GDS_INFO_ITEM_PARTNERSHIP": "",
   "GDS_ACTION_REMOVE": "Remove",
   "GDS_ACTION_CHANGE": "Change",
-  "BANNER_FEEDBACK_1": "your",
-  "BANNER_FEEDBACK_LINK": "feedback (opens in new tab)",
-  "BANNER_FEEDBACK_2": "will help us to improve it",
+  "BANNER_FEEDBACK_LINK": "give your feedback (opens in new tab).",
   "CLEAR_DATA": "Clear data",
 
   "YOU_ARE_ABOUT_TO_SIGN_OUT": "You're about to sign out",
   "YOURE_ABOUT_TO_BE_SIGNED_OUT": "You're about to be signed out",
   "FOR_YOUR_SECURITY_WE_WILL_SIGN_YOU_OUT": "For your security, we will sign you out in",
+  "FOR_YOUR_SECURITY_WE_WILL_DELETE_YOUR_ANSWER": "For your security we will delete your answers in",
   "2_MINUTES": "2 minutes",
   "1_MINUTE": "1 minute",
   "SECONDS": "seconds",
@@ -112,6 +118,7 @@
   "COME_BACK_LATER": "You can try again or come back later",
   "RETURN_TO_THE_HOMEPAGE": "Return to the homepage",
   "SHUTTER_SERVICE_UNAVAILABLE": "Sorry, the service is unavailable",
+  "CONTACT_INCOME_TAX_HELPLINE":"Contact the Income Tax helpline (opens in new tab).",
   "SHUTTER_USE_SERVICE_LATER_MESSAGE": "This service is temporarily offline for scheduled maintenance, please come back later.",
   "PORTAL_WARNING_TEXT": "We saved your progress on",
   "PORTAL_WARNING_TEXT2": "and will store your information for 28 days.",
@@ -136,6 +143,10 @@
 
   "WHAT_HAPPENS_NEXT": "What happens next",
   "WHAT_YOU_NEED_TO_DO": "What you need to do",
+  "YOU_CANNOT_ACCESS_YOUR_ACCOUNT_RIGHT_NOW": "We cannot show this information right now",
+  "WE_NEED_TO_CHECK_SOME_DETAILS_MCI": "We need to check some details with you before you can use HMRC services again.",
+  "CONTACT_THE_INCOME_TAX_HELPLINE": "Contact the Income Tax Helpline",
+  "SAY_MCI": "and say \"MCI\" when asked why you are calling. The helpline will explain what to do next.",
 
   "YOU_CAN_ALSO": "You can also ",
   "USE_THE_HMRC_APP": "use the HMRC app",
@@ -200,9 +211,8 @@
   "HM_REVENUE_AND_CUSTOMS": "HM Revenue and Customs",
   "UNITED_KINGDOM": "United Kingdom",
 
-  "GET_HELP": "Get help",
+
   "USE": "Use ",
-  "CONTACT_INCOME_TAX_HELPLINE": "Contact the Income Tax helpline (opens in new tab)",
   "SORRY_SERVICE_NOT_AVAILABLE": "Sorry, this service is unavailable",
   "YOU_WILL_USE_SERVICE_LATER": "You will be able to use this service later.",
   "FIND_OUT_HOW_TO": "Find out how to ",
@@ -239,5 +249,6 @@
   "SIGN_IN": " Sign in ",
   "FOR_SECURITY_WE_SIGNED_YOU_OUT": "For your security, we signed you out",
   "WE_DID_NOT_SAVE_YOUR_ANSWERS": "We did not save your answers.",
-  "SIGN_IN_AND_START_AGAIN": "You'll need to sign in and start again to register for this service."
+  "SIGN_IN_AND_START_AGAIN": "You'll need to sign in and start again to register for this service.",
+  "SERVICE_INFORMATION": "Service information"
 }

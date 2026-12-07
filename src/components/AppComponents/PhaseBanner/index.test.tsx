@@ -32,13 +32,17 @@ describe('should render', () => {
     });
 
     expect(screen.getByText('Beta')).toBeInTheDocument();
-    expect(screen.getByText('feedback (opens in new tab)')).toBeInTheDocument();
+    expect(screen.getByText('give your feedback (opens in new tab).')).toBeInTheDocument();
   });
 
   it('should render the phase banner content with appropriate text in Welsh.', async () => {
     await act(async () => {
       t.result.current.i18n.changeLanguage('cy');
+    });
 
+    cleanup();
+
+    await act(async () => {
       render(
         <I18nextProvider i18n={t.result.current.i18n}>
           <PhaseBanner
@@ -50,13 +54,16 @@ describe('should render', () => {
     });
 
     expect(screen.getByText('Beta')).toBeInTheDocument();
-    expect(screen.getByText('adborth (yn agor tab newydd)')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'rhoi eich adborth (yn agor tab newydd).'})).toBeInTheDocument();
   });
 
   it('should navigate to appropriate page when link is clicked.', async () => {
+    cleanup();
     await act(async () => {
       t.result.current.i18n.changeLanguage('en');
+    });
 
+    await act(async () => {
       render(
         <I18nextProvider i18n={t.result.current.i18n}>
           <PhaseBanner
@@ -67,7 +74,7 @@ describe('should render', () => {
       );
     });
 
-    expect(screen.getByRole('link', { name: 'feedback (opens in new tab)' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'give your feedback (opens in new tab).' })).toHaveAttribute(
       'href',
       'https://www.staging.tax.service.gov.uk/contact/beta-feedback?service=SCAHICBC&referrerUrl=http://localhost:3502/registration'
     );

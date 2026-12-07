@@ -2,7 +2,6 @@ import React, { useEffect, forwardRef } from 'react';
 import MainWrapper from '../../BaseComponents/MainWrapper';
 import ParsedHTML from '../../helpers/formatters/ParsedHtml';
 import setPageTitle from '../../helpers/setPageTitleHelpers';
-import AskHMRC from '../AskHMRC';
 
 const SummaryPage = forwardRef<HTMLDivElement, any>((props, ref) => {
   const { summaryTitle, summaryContent, summaryBanner } = props;
@@ -13,7 +12,7 @@ const SummaryPage = forwardRef<HTMLDivElement, any>((props, ref) => {
 
   return (
     <MainWrapper>
-      <div ref={ref}>
+      <div ref={ref} className='govuk-!-padding-bottom-9'>
         {summaryBanner && summaryBanner !== '' ? (
           <div className='govuk-panel govuk-panel--confirmation govuk-!-margin-bottom-7'>
             <h1 className='govuk-panel__title'>{summaryBanner}</h1>
@@ -24,7 +23,6 @@ const SummaryPage = forwardRef<HTMLDivElement, any>((props, ref) => {
         <div>
           <ParsedHTML htmlString={summaryContent} />
         </div>
-        <AskHMRC />
       </div>
     </MainWrapper>
   );

@@ -8,38 +8,65 @@ import i18n, { t } from 'i18next';
 */
 
 let serviceName = '';
+let pendingTitlePoll: ReturnType<typeof setInterval> | undefined;
+let pendingTitlePollAttempts = 0;
+let pendingErrorProperty = false;
+
+const MAX_TITLE_POLL_ATTEMPTS = 10;
+const TITLE_POLL_INTERVAL_MS = 200;
+
+function clearPendingTitlePoll() {
+  if (pendingTitlePoll !== undefined) {
+    clearInterval(pendingTitlePoll);
+    pendingTitlePoll = undefined;
+  }
+  pendingTitlePollAttempts = 0;
+}
+
+export function resetPageTitlePollForTests() {
+  clearPendingTitlePoll();
+}
+
+function updatePageTitle(headingText: string, errorProperty: boolean) {
+  const titleAlert = document.getElementById('titleAlert');
+  const pageHeading = i18n.t(headingText);
+  const errorPrefix = errorProperty ? `${t('ERROR')}: ` : '';
+  const title = `${errorPrefix}${pageHeading} - ${serviceName} - GOV.UK`;
+
+  if (document.title === title) return;
+
+  document.title = title;
+  if (titleAlert) titleAlert.innerHTML = title;
+}
 
 export default function setPageTitle(errorProperty = false) {
-  // In case where there may be multiple H1s on page (e.g. breifly may have pega part of page and confirmation screen shown together)
-  // set up an interval to keep checking until we have only one H1, and then set the page title with the remaining H1
-  // This assumes we follow the best practice to only display one h1 on the page, and simply works around the 'gap' when our main
-  // page updates to hide/show components.
-  if (
-    document.getElementsByTagName('h1').length > 1 ||
-    document.getElementsByTagName('h1')[0] === undefined
-  ) {
-    const setPageTitleInterval = setInterval(() => {
-      if (document.getElementsByTagName('h1').length === 1) {
-        clearInterval(setPageTitleInterval);
-        setPageTitle();
-      }
-    }, 200);
+  pendingErrorProperty = errorProperty;
+  const headings = document.getElementsByTagName('h1');
+  const headingText = headings[0]?.innerText?.trim() || '';
+
+  // Wait for the Pega view to expose one populated heading before changing the title.
+  if (headings.length !== 1 || !headingText) {
+    if (pendingTitlePoll === undefined) {
+      pendingTitlePollAttempts = 0;
+      pendingTitlePoll = setInterval(() => {
+        pendingTitlePollAttempts += 1;
+        const currentHeadings = document.getElementsByTagName('h1');
+        const currentHeadingText = currentHeadings[0]?.innerText?.trim() || '';
+
+        if (currentHeadings.length === 1 && currentHeadingText) {
+          clearPendingTitlePoll();
+          updatePageTitle(currentHeadingText, pendingErrorProperty);
+        } else if (pendingTitlePollAttempts >= MAX_TITLE_POLL_ATTEMPTS) {
+          clearPendingTitlePoll();
+        }
+      }, TITLE_POLL_INTERVAL_MS);
+    }
+
+    return;
   }
 
-  const pageHeading = i18n.t(document.getElementsByTagName('h1')[0]?.innerText);
-
-  const titleAlert = document.getElementById('titleAlert');
-
-  if (pageHeading) {
-    const errorPrefix = errorProperty ? `${t('ERROR')}: ` : '';
-    document.title = `${errorPrefix}${pageHeading} - ${serviceName} - GOV.UK`;
-
-    if (titleAlert) titleAlert.innerHTML = `${errorPrefix}${pageHeading} - ${serviceName} - GOV.UK`;
-  } else {
-    document.title = `${serviceName} - GOV.UK`;
-
-    if (titleAlert) titleAlert.innerHTML = `${serviceName} - GOV.UK`;
-  }
+  clearPendingTitlePoll();
+  updatePageTitle(headingText, errorProperty);
 }
 
 function registerServiceName(name) {
