@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import AppHeader from '../AppHeader';
 import { useTranslation } from 'react-i18next';
-import MainWrapper from '../../BaseComponents/MainWrapper';
 import AppFooter from '../AppFooter';
-// import { getSdkConfig } from '@pega/auth/lib/sdk-auth-manager';
 import setPageTitle, { registerServiceName } from '../../helpers/setPageTitleHelpers';
+import { getSkipLinkHref } from '../../helpers/utils';
+import { PageTemplate } from 'hmrc-gds-react-components';
+import MainWrapper from '../../BaseComponents/MainWrapper';
 
 export default function AppWrapper({ children }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const [serviceName, setServiceName] = useState('');
 
@@ -22,15 +23,20 @@ export default function AppWrapper({ children }) {
   useEffect(() => {
     registerServiceName(t(serviceName));
     setPageTitle();
-  }, [serviceName]);
+  }, [serviceName, i18n.language]);
 
   return (
-    <>
-      <AppHeader appname={t(serviceName)} hasLanguageToggle isPegaApp={false} />
-      <div className='govuk-width-container'>
+    <PageTemplate.Root>
+      <PageTemplate.SkipLink href={getSkipLinkHref()}>{t('SKIP_TO_MAIN')}</PageTemplate.SkipLink>
+      <PageTemplate.Header>
+        <AppHeader appname={t(serviceName)} hasLanguageToggle isPegaApp={false} />
+      </PageTemplate.Header>
+      <PageTemplate.WidthContainer>
         <MainWrapper>{children}</MainWrapper>
-      </div>
-      <AppFooter />
-    </>
+      </PageTemplate.WidthContainer>
+      <PageTemplate.Footer>
+        <AppFooter />
+      </PageTemplate.Footer>
+    </PageTemplate.Root>
   );
 }

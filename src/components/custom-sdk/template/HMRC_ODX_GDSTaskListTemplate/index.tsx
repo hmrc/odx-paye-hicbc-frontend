@@ -60,8 +60,10 @@ export default function HmrcOdxGdsTaskListTemplate(props: HmrcOdxGdsTaskListTemp
   });
 
   const handleOnClick = (section: string) => {
-    getPConnect().setValue('.SelectedTask', section, '', false);
-    getPConnect().getActionsApi().finishAssignment(context);
+    const pConn = getPConnect();
+    const actions = pConn.getActionsApi();
+    actions.updateFieldValue('.SelectedTask', section);
+    actions.finishAssignment(context);
     PCore.getPubSubUtils().publish('assignmentFinishedOnTaskListClicked', {});
     sessionStorage.setItem('isTasklistClicked', 'true');
   };

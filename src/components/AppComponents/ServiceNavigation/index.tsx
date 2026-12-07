@@ -2,12 +2,12 @@ import { getCurrentLanguage } from '../../helpers/utils';
 
 interface ServiceNavigationProps {
   name: string;
-  link: string;
 }
 
 const ServiceNavigation = (props: ServiceNavigationProps) => {
   const lang = getCurrentLanguage();
-
+  // Todo: roll out second-tab messaging user story for a consistent solution.
+  // Implemented tactical approach to make service header text only, Discussions captured US-26122
   return (
     <section
       className='govuk-service-navigation'
@@ -17,9 +17,7 @@ const ServiceNavigation = (props: ServiceNavigationProps) => {
       <div className='govuk-width-container'>
         <div className='govuk-service-navigation__container'>
           <span className='govuk-service-navigation__service-name'>
-            <a href={props.link} className="govuk-service-navigation__link">
               {props.name}
-            </a>
           </span>
         </div>
       </div>

@@ -18,9 +18,9 @@ module.exports = (env, argv) => {
       baseUrl: './'
     }),
     new HtmlWebpackPlugin({
-          template: './src/welsh.html',
-          filename: 'welsh.html',
-          baseUrl: './'
+      template: './src/welsh.html',
+      filename: 'welsh.html',
+      baseUrl: './'
     })
   );
 
@@ -44,18 +44,9 @@ module.exports = (env, argv) => {
           to: './'
         },
         {
-          from: './node_modules/govuk-frontend/dist/govuk/assets/rebrand/images',
-          to: 'assets/images/'
-        },
-        {
-          from: './node_modules/govuk-frontend/dist/govuk/assets/fonts',
-          to: 'assets/fonts/'
-        },
-        {
-          from: './assets/icons/*',
-          to() {
-            return Promise.resolve('constellation/icons/[name][ext]');
-          }
+          from: path.resolve(__dirname, 'assets/icons'),
+          to: 'constellation/icons',
+          noErrorOnMissing: true
         },
         {
           from: './assets/css/*',
@@ -118,7 +109,7 @@ module.exports = (env, argv) => {
         filename: '[path][base].gz',
         algorithm: 'gzip',
         test: /\.js$|\.ts$|\.css$|\.html$/,
-        exclude: /constellation-core.*.js|bootstrap-shell.js|531.*.js/,
+        exclude: /constellation-core.*.js|bootstrap-shell.js|libphonenumber.*.js/,
         threshold: 10240,
         minRatio: 0.8
       })
@@ -128,7 +119,7 @@ module.exports = (env, argv) => {
         filename: '[path][base].br',
         algorithm: 'brotliCompress',
         test: /\.(js|ts|css|html|svg)$/,
-        exclude: /constellation-core.*.js|bootstrap-shell.js|531.*.js/,
+        exclude: /constellation-core.*.js|bootstrap-shell.js|libphonenumber.*.js/,
         compressionOptions: {
           params: {
             [zlib.constants.BROTLI_PARAM_QUALITY]: 11
@@ -167,7 +158,14 @@ module.exports = (env, argv) => {
       historyApiFallback: true,
       host: 'localhost',
       port: 3502,
-      open: false
+      open: false,
+      client: {
+        overlay: {
+          errors: false,
+          warnings: false,
+          runtimeErrors: false
+        }
+      }
     },
     devtool: argv.mode === 'production' ? false : 'inline-source-map',
     plugins: pluginsToAdd,
@@ -193,7 +191,8 @@ module.exports = (env, argv) => {
           include: [
             path.resolve(__dirname, 'src'),
             path.resolve(__dirname, 'node_modules/react-datepicker'),
-            path.resolve(__dirname, 'node_modules/@pega/react-sdk-components/lib') /* needed to resolve CSS files in new SDK packaging */
+            path.resolve(__dirname, 'node_modules/@pega/react-sdk-components/lib'),
+            path.resolve(__dirname, 'node_modules/hmrc-gds-react-components') /* needed for the v2 compiled GDS stylesheet */
           ],
           use: ['style-loader', 'css-loader']
         },

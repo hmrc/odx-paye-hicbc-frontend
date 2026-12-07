@@ -35,7 +35,7 @@ export default function HmrcOdxGdsTaskList(props: HmrcOdxGdsTaskListProps) {
         }
 
         setData(taskList);
-      } catch (error) {
+      } catch {
         // Handle error
         return []; // or throw error based on your requirement
       } finally {

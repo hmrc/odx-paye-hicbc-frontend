@@ -1,15 +1,14 @@
 import React, { createElement, useEffect, useContext, useState } from 'react';
 import createPConnectComponent from '@pega/react-sdk-components/lib/bridge/react_pconnect';
 import ParsedHTML from '../../../helpers/formatters/ParsedHtml';
-import useIsOnlyField, {
-  registerNonEditableField
-} from '../../../helpers/hooks/QuestionDisplayHooks';
+import useIsOnlyField, { registerNonEditableField } from '../../../helpers/hooks/QuestionDisplayHooks';
 import { DefaultFormContext, ReadOnlyDefaultFormContext } from '../../../helpers/HMRCAppContext';
 import ConditionalWrapper from '../../../helpers/formatters/ConditionalWrapper';
 import './DefaultForm.css';
 import InstructionTextComponent from './InstructionTextComponent';
 import getFormattedInstructionText from './DefaultFormUtils';
 import { useTranslation } from 'react-i18next';
+import { SummaryList } from 'hmrc-gds-react-components';
 
 export default function DefaultForm(props) {
   const { getPConnect, readOnly, additionalProps, configAlternateDesignSystem } = props;
@@ -36,8 +35,7 @@ export default function DefaultForm(props) {
   // to take the children and create components for them, put in an array and pass as the
   // defaultForm kids
   const arChildren = getPConnect().getChildren()[0].getPConnect().getChildren();
-  const instructionText =
-    props.instructions === 'none' || props.instructions === null ? '' : props.instructions;
+  const instructionText = props.instructions === 'none' || props.instructions === null ? '' : props.instructions;
   const instructionExists = instructionText !== undefined && instructionText !== '';
 
   const isOnlyFieldDetails = useIsOnlyField();
@@ -119,9 +117,7 @@ export default function DefaultForm(props) {
   useEffect(() => {
     if (containerName === 'Declaration') {
       // Get current context
-      const context = PCore.getContainerUtils().getActiveContainerItemName(
-        `${PCore.getConstants().APP.APP}/primary`
-      );
+      const context = PCore.getContainerUtils().getActiveContainerItemName(`${PCore.getConstants().APP.APP}/primary`);
       // Get is documentation required flag value
       const isDocumentationRequired = PCore.getStoreValue(
         '.IsDocumentationRequired',
@@ -130,16 +126,8 @@ export default function DefaultForm(props) {
       );
 
       if (isDocumentationRequired) {
-        const declarationText1 = PCore.getStoreValue(
-          '.DeclarationText1',
-          'caseInfo.content.Claim',
-          context
-        );
-        const declarationWarning1 = PCore.getStoreValue(
-          '.DeclarationWarning1',
-          'caseInfo.content.Claim',
-          context
-        );
+        const declarationText1 = PCore.getStoreValue('.DeclarationText1', 'caseInfo.content.Claim', context);
+        const declarationWarning1 = PCore.getStoreValue('.DeclarationWarning1', 'caseInfo.content.Claim', context);
 
         setDeclaration({ text1: declarationText1, warning1: declarationWarning1 });
       }
@@ -149,8 +137,7 @@ export default function DefaultForm(props) {
   const dfChildren = arChildren?.map((kid, idx) => {
     let extraProps = {};
     const childPConnect = kid.getPConnect();
-    if (readOnly)
-      extraProps = { ...extraProps, showLabel: false, labelHiddenForReadOnly: kid.showLabel };
+    if (readOnly) extraProps = { ...extraProps, showLabel: false, labelHiddenForReadOnly: kid.showLabel };
 
     let displayOrder = '';
     if (props.additionalProps.displayOrder) {
@@ -161,16 +148,13 @@ export default function DefaultForm(props) {
     childPConnect.registerAdditionalProps({ displayOrder });
     childPConnect.setInheritedProp('displayOrder', displayOrder);
     const formattedContext = props.context ? props.context?.split('.').pop() : '';
-    const formattedPropertyName =
-      childPConnect.getStateProps().value && childPConnect.getStateProps().value.split('.').pop();
-    const generatedName = props.context
-      ? `${formattedContext}-${formattedPropertyName}`
-      : `${formattedPropertyName}`;
+    const formattedPropertyName = childPConnect.getStateProps().value && childPConnect.getStateProps().value.split('.').pop();
+    const generatedName = props.context ? `${formattedContext}-${formattedPropertyName}` : `${formattedPropertyName}`;
     childPConnect.registerAdditionalProps({ name: generatedName });
     if (additionalProps.hasBeenWrapped) childPConnect.setStateProps({ hasBeenWrapped: true });
     return createElement(createPConnectComponent(), {
       ...kid,
-      key: idx, // eslint-disable-line react/no-array-index-key
+      key: idx,
       extraProps,
       instructionText,
       instructionExists
@@ -219,7 +203,7 @@ export default function DefaultForm(props) {
           condition={!hasBeenWrapped}
           wrapper={children => (
             <ReadOnlyDefaultFormContext.Provider value={{ hasBeenWrapped: true }}>
-              <dl className='govuk-summary-list'>{children}</dl>
+              <SummaryList.Root>{children}</SummaryList.Root>
             </ReadOnlyDefaultFormContext.Provider>
           )}
           childrenToWrap={childGroup.group}
@@ -240,20 +224,11 @@ export default function DefaultForm(props) {
           value={{
             displayAsSingleQuestion: configAlternateDesignSystem?.hidePageLabel,
             DFName: props.localeReference,
-            OverrideLabelValue: localizedVal(
-              containerName,
-              'Assignment',
-              '@BASECLASS!GENERIC!PYGENERICFIELDS'
-            ),
-            instructionText:
-              instructionExists && !singleQuestionPage
-                ? null
-                : (getFormattedInstructionText(instructionText) as string)
+            OverrideLabelValue: localizedVal(containerName, '', props.localeReference),
+            instructionText: instructionExists && !singleQuestionPage ? null : (getFormattedInstructionText(instructionText) as string)
           }}
         >
-          {instructionExists && !singleQuestionPage && (
-            <InstructionTextComponent instructionText={instructionText} />
-          )}
+          {instructionExists && !singleQuestionPage && <InstructionTextComponent instructionText={instructionText} />}
           {declaration.text1 && DFName === -1 && (
             <div id='declarationText1' className='govuk-body'>
               <ParsedHTML htmlString={declaration.text1} />

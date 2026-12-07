@@ -37,7 +37,7 @@ export default function Details(props) {
       condition={
         !PCore.getStore().getState().data[containerName].caseInfo?.status.startsWith('Open') && !Object.getOwnPropertyNames(inheritedConfig).length
       }
-      wrapper={childrenForWrap => <MainWrapper showPageNotWorkingLink={false}>{childrenForWrap}</MainWrapper>}
+      wrapper={childrenForWrap => <MainWrapper>{childrenForWrap}</MainWrapper>}
       childrenToWrap={
         <>
           {label && context && <h1 className='govuk-heading-l'>{localizedVal(label, localeCategory /* ,localeReference */)} details</h1>}

@@ -45,11 +45,12 @@ describe('should render.', () => {
     });
 
     expect(screen.getByText('childern')).toBeInTheDocument();
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content');
+    expect(screen.getByRole('main')).toHaveClass('govuk-main-wrapper');
     expect(screen.queryByText('Important')).not.toBeInTheDocument();
     expect(
-      screen.queryByText(
-        'We saved your progress and will store your information for 28 days from the registration creation date.'
-      )
+      screen.queryByText('We saved your progress and will store your information for 28 days from the registration creation date.')
     ).not.toBeInTheDocument();
   });
 
@@ -69,15 +70,16 @@ describe('should render.', () => {
     expect(screen.getByText('childern')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Important');
     expect(
-      screen.getByText(
-        'We saved your progress and will store your information for 28 days from the registration creation date.'
-      )
+      screen.getByText('We saved your progress and will store your information for 28 days from the registration creation date.')
     ).toBeInTheDocument();
   });
 
   it('should render UserPortal with PortalBanner and content in Welsh if showPortalBanner is true.', async () => {
     await act(async () => {
       t.result.current.i18n.changeLanguage('cy');
+    });
+
+    await act(async () => {
       render(
         <I18nextProvider i18n={t.result.current.i18n}>
           <UserPortal showPortalBanner isLogout={false}>
@@ -92,9 +94,7 @@ describe('should render.', () => {
     // expect(screen.getByText('childern')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Pwysig');
     expect(
-      screen.getByText(
-        'Gwnaethom gadw’ch cynnydd, a byddwn yn cadw’ch gwybodaeth am 28 diwrnod (o’r dyddiad y crëwyd y cofrestriad).'
-      )
+      screen.getByText('Gwnaethom gadw’ch cynnydd, a byddwn yn cadw’ch gwybodaeth am 28 diwrnod (o’r dyddiad y crëwyd y cofrestriad).')
     ).toBeInTheDocument();
   });
 });

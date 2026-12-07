@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import parse from 'html-react-parser';
 import DOMPurify from 'dompurify';
+import { appendServiceNavigationToFeedbackUrl } from '../utils';
 
 /*
   Accepts optional prop of DOMSanitiseHooks to allow customisation of the sanitise call,
@@ -72,7 +73,13 @@ export default function InstructionComp({ htmlString, DOMSanitiseHooks }: { html
     DOMPurify.addHook('beforeSanitizeAttributes', hook);
   });
 
-  const cleanHTML = DOMPurify.sanitize(htmlString, { USE_PROFILES: { html: true } });
+  const htmlDocument = new DOMParser().parseFromString(htmlString, 'text/html');
+  htmlDocument.querySelectorAll('a[href*="/feedback/SCAHICBC"]').forEach(anchor => {
+    const href = anchor.getAttribute('href');
+    if (href) anchor.setAttribute('href', appendServiceNavigationToFeedbackUrl(href));
+  });
+
+  const cleanHTML = DOMPurify.sanitize(htmlDocument.body.innerHTML, { USE_PROFILES: { html: true } });
 
   return <>{parse(cleanHTML)}</>;
 }

@@ -7,17 +7,18 @@ import Button from '../../../BaseComponents/Button/Button';
 import setPageTitle from '../../../helpers/setPageTitleHelpers';
 import { SdkComponentMap } from '@pega/react-sdk-components/lib/bridge/helpers/sdk_component_map';
 import useIsOnlyField from '../../../helpers/hooks/QuestionDisplayHooks';
-import MainWrapper from '../../../BaseComponents/MainWrapper';
 import ShutterServicePage from '../../../../components/AppComponents/ShutterServicePage';
 import { ErrorMsgContext, Errors } from '../../../helpers/HMRCAppContext';
 import useServiceShuttered from '../../../helpers/hooks/useServiceShuttered';
 import StoreContext from '@pega/react-sdk-components/lib/bridge/Context/StoreContext';
 import dayjs from 'dayjs';
-import AskHMRC from '../../../../components/AppComponents/AskHMRC';
 import { useTranslation } from 'react-i18next';
+import { fieldIdFormatter } from '../../../helpers/utils';
+import MainWrapper from '../../../BaseComponents/MainWrapper';
 
 export interface ErrorMessageDetails {
   message: string;
+  sourceMessage?: string;
   fieldId: string;
   pageRef: string;
   clearMessageProperty: string;
@@ -32,6 +33,7 @@ declare const PCore: any;
 export default function Assignment(props) {
   const { getPConnect, children, itemKey, isCreateStage } = props;
   const thePConn = getPConnect();
+  const [pageName, setPageName] = useState('home');
   const [arSecondaryButtons, setArSecondaryButtons] = useState([]);
   const [actionButtons, setActionButtons] = useState<any>({});
   const serviceShuttered = useServiceShuttered();
@@ -45,8 +47,6 @@ export default function Assignment(props) {
 
   const actionsAPI = thePConn.getActionsApi();
   const localizedVal = PCore.getLocaleUtils().getLocaleValue;
-  const localeCategory = 'Assignment';
-  const localeReference = `${getPConnect().getCaseInfo().getClassName()}!CASE!${getPConnect().getCaseInfo().getName()}`.toUpperCase();
 
   // store off bound functions to above pointers
   const finishAssignment = actionsAPI.finishAssignment.bind(actionsAPI);
@@ -60,10 +60,7 @@ export default function Assignment(props) {
   const [errorSummary, setErrorSummary] = useState(false);
   const [errorMessages, setErrorMessages] = useState<OrderedErrorMessage[]>([]);
   const [serviceShutteredStatus, setServiceShutteredStatus] = useState(serviceShuttered);
-  const [header, setHeader] = useState('');
-
-  let lang = getCurrentLanguage();
-  const [selectedLang, setSelectedLang] = useState(lang);
+  const [selectedLang, setSelectedLang] = useState(getCurrentLanguage());
   const [hasAutoCompleteError, setHasAutoCompleteError] = useState('');
 
   const _containerName = getPConnect().getContainerName();
@@ -79,11 +76,11 @@ export default function Assignment(props) {
   useEffect(() => {
     setServiceShutteredStatus(serviceShuttered);
   }, [serviceShuttered]);
-
   const callLocalActionSilently = async () => {
     const { invokeRestApi, invokeCustomRestApi, getCancelTokenSource, isRequestCanceled } = PCore.getRestClient();
     const cancelTokenSource = getCancelTokenSource();
-    lang = getCurrentLanguage();
+    const lang = getCurrentLanguage();
+    setSelectedLang(lang);
     const LOCAL_ACTION_NAME = lang === 'en' ? 'SwitchLanguageToEnglish' : 'SwitchLanguageToWelsh';
 
     const caseID = thePConn.getCaseInfo()?.getKey();
@@ -123,16 +120,18 @@ export default function Assignment(props) {
       }
     }
   };
-
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async function refreshView() {
     // this will refresh the case view and load all required translations
     try {
       await callLocalActionSilently();
+      console.log('Language toggled and local action called successfully');
       await thePConn.getActionsApi().refreshCaseView(thePConn.getCaseInfo()?.getKey(), '', thePConn.getPageReference(), {
         autoDetectRefresh: true
       });
 
       // emit this event to reload the react component forcefully
+
       PCore.getPubSubUtils().publish('forceRefreshRootComponent');
     } catch (error) {
       // eslint-disable-next-line no-console
@@ -149,10 +148,27 @@ export default function Assignment(props) {
     };
   }, [errorMessages]);
 
+  // Re-localize existing errors in-place when language toggles, without re-fetching from MessageManager.
   useEffect(() => {
-    PCore.getPubSubUtils().subscribe('callLocalActionSilently', callLocalActionSilently, 'callLocalActionSilently');
+    if (errorMessages.length === 0) return;
 
+    setErrorMessages(prevErrorMessages =>
+      prevErrorMessages.map(item => {
+        const sourceMessage = item.message.sourceMessage || item.message.message;
+        return {
+          ...item,
+          message: {
+            ...item.message,
+            message: localizedVal(sourceMessage, 'Messages')
+          }
+        };
+      })
+    );
+  }, [selectedLang]);
+
+  useEffect(() => {
     PCore.getPubSubUtils().subscribe('languageToggleTriggered', refreshView, 'languageToggleTriggered');
+    PCore.getPubSubUtils().subscribe('callLocalActionSilently', callLocalActionSilently, 'callLocalActionSilently');
 
     return () => {
       PCore.getPubSubUtils().unsubscribe('callLocalActionSilently', 'callLocalActionSilently');
@@ -188,19 +204,6 @@ export default function Assignment(props) {
     containerName = caseInfo.assignments[0].name;
   }
 
-  const headerLocaleLocation = PCore.getStoreValue('localeReference', '', 'app');
-
-  PCore.getPubSubUtils().subscribe('languageToggleTriggered', langreference => {
-    setSelectedLang(langreference?.language);
-  });
-
-  // To update the title when we toggle the language
-  useEffect(() => {
-    setTimeout(() => {
-      setHeader(localizedVal(containerName, 'Assignment', '@BASECLASS!GENERIC!PYGENERICFIELDS'));
-    }, 60);
-  }, [headerLocaleLocation, containerName, selectedLang]);
-
   useEffect(() => {
     if (children && children.length > 0) {
       const oWorkItem = children[0].props.getPConnect();
@@ -233,7 +236,7 @@ export default function Assignment(props) {
   }  else { */
     const formFields = PCore.getContextTreeManager().getFieldsList(context);
 
-    // eslint-disable-next-line no-unused-vars, @typescript-eslint/no-unused-vars
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     for (const [key, value] of formFields) {
       const { propertyName, pageReference, componentName: type, label, index: displayOrder } = value.props;
 
@@ -245,14 +248,16 @@ export default function Assignment(props) {
       });
 
       let validateMessage = '';
+      let sourceMessage = '';
       if (errorMessagesList.length > 0) {
-        validateMessage = errorMessagesList.map(error => localizedVal(removeRedundantString(error.message), 'Messages')).join('. ');
+        sourceMessage = errorMessagesList.map(error => removeRedundantString(error.message)).join('. ');
+        validateMessage = localizedVal(sourceMessage, 'Messages');
       }
 
-      // eslint-disable-next-line no-continue
       if (!validateMessage) continue;
-
+      // Format the property name to create a valid field ID
       const formattedPropertyName = propertyName.includes('.') ? propertyName.split('.').pop() : null;
+
       let fieldId = formattedPropertyName;
       const formattedPageReference = pageReference.split('.').pop();
 
@@ -265,8 +270,11 @@ export default function Assignment(props) {
           fieldId = `${formattedPropertyName}-year`;
         }
         validateMessage = DateErrorFormatter(validateMessage, label);
-      } else if (type === 'Checkbox' || type === 'RadioButtons') {
+        sourceMessage = validateMessage;
+      } else if (type === 'Checkbox') {
         fieldId = `${formattedPageReference}-${formattedPropertyName}`;
+      } else if (type === 'RadioButtons') {
+        fieldId = fieldIdFormatter(`${pageReference}${propertyName}`);
       } else if (type === 'TextInput' && ['Day', 'Month', 'Year'].includes(fieldId)) {
         // Check for Extended Date Component TextInput only
         fieldId = `${formattedPageReference}-${formattedPropertyName}`;
@@ -283,6 +291,7 @@ export default function Assignment(props) {
         errorStateProps.push({
           message: {
             message: localizedMessage,
+            sourceMessage,
             pageReference,
             fieldId,
             propertyName
@@ -318,7 +327,7 @@ export default function Assignment(props) {
   // has -day appended), a fieldId stateprop will be defined and this will be used instead.
   useEffect(() => {
     checkErrorMessages();
-  }, [children, hasAutoCompleteError, t]);
+  }, [children, hasAutoCompleteError]);
 
   useEffect(() => {
     if (!errorSummary) {
@@ -439,7 +448,6 @@ export default function Assignment(props) {
           break;
       }
     } else if (sButtonType === 'primary') {
-      // eslint-disable-next-line sonarjs/no-small-switch
       switch (sAction) {
         case 'finishAssignment': {
           PCore.getPubSubUtils().publish('CustomAssignmentFinishedInitiated', {});
@@ -478,6 +486,7 @@ export default function Assignment(props) {
     if (actionButtons) {
       setArSecondaryButtons(actionButtons.secondary);
     }
+    setPageName(PCore.getStoreValue('.pyViewName', 'caseInfo.content', context));
   }, [actionButtons]);
 
   function renderAssignmentCard() {
@@ -500,6 +509,13 @@ export default function Assignment(props) {
     );
   }
 
+  const header = localizedVal(containerName, 'Assignment');
+
+  //set the value of shouldRemoveFormTag for hiding the form tag within Assignment BUG-16702/US-31060
+  const fields = Array.from(PCore.getContextTreeManager().getFieldsList(context)?.values?.() || []) as any[];
+
+  const shouldRemoveFormTag = fields.some(field => field.props?.propertyName === '.IsKickOutScreen');
+
   return (
     <>
       {serviceShutteredStatus ? (
@@ -519,13 +535,13 @@ export default function Assignment(props) {
               ></Button>
             ) : null
           )}
-          <MainWrapper>
-            {errorMessages.length > 0 && (
+          <MainWrapper title={header}>
+            {errorSummary && errorMessages.length > 0 && (
               <ErrorSummary
                 heading={t('THERE_IS_A_PROBLEM')}
                 errorDetails={[
                   ...errorMessages.map(item => ({
-                    message: localizedVal(item.message.message, localeCategory, localeReference),
+                    message: item.message.message,
                     targetFieldId: item.message.fieldId
                   }))
                 ]}
@@ -534,8 +550,14 @@ export default function Assignment(props) {
             {(!isOnlyFieldDetails.isOnlyField ||
               containerName?.toLowerCase().includes('check your answer') ||
               containerName?.toLowerCase().includes('declaration')) && <h1 className='govuk-heading-l'>{header}</h1>}
-            <form noValidate>{renderAssignmentCard()}</form>
-            <AskHMRC />
+
+            {shouldRemoveFormTag ? (
+              renderAssignmentCard()
+            ) : (
+              <form id={pageName} noValidate className='govuk-!-padding-bottom-9'>
+                {renderAssignmentCard()}
+              </form>
+            )}
           </MainWrapper>
         </div>
       )}

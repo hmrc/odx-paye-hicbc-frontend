@@ -4,6 +4,11 @@
   gap: calc(1rem);
 }
 
+.psdk-default-form-one-column .govuk-summary-list__row > dt,
+.psdk-default-form-one-column .govuk-summary-list__row > dd {
+  border-bottom: 1px solid #b1b4b6 !important;
+}
+
 .psdk-default-form-two-column {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

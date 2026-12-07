@@ -37,9 +37,9 @@ export default function HmrcOdxGdsCheckAnswersPage(props: HmrcOdxGdsCheckAnswers
 
   const arChildren = getPConnect().getChildren()[0].getPConnect().getChildren();
   const dfChildren = arChildren.map((kid, idx) => {
-    kid.key = idx;
     // @ts-ignore
-    return getPConnect().createComponent(kid.getPConnect().getRawMetadata());
+    const component = getPConnect().createComponent(kid.getPConnect().getRawMetadata());
+    return <React.Fragment key={idx}>{component}</React.Fragment>;
   });
 
   // Create a ref to the mainer rendering container

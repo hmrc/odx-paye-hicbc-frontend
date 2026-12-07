@@ -1,0 +1,32 @@
+import React, { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Heading, Link } from 'hmrc-gds-react-components';
+import MainWrapper from '../../BaseComponents/MainWrapper';
+import setPageTitle from '../../helpers/setPageTitleHelpers';
+
+export default function JuvenileAccessDenied() {
+  const { t, i18n } = useTranslation();
+  const title = t('JUVENILE_ACCESS_DENIED_TITLE');
+  const helplineUrl = i18n.language.startsWith('cy')
+    ? 'https://www.gov.uk/find-hmrc-contacts/treth-incwm-hunanasesiad-a-mwy'
+    : 'https://www.gov.uk/find-hmrc-contacts/income-tax-enquiries';
+
+  useEffect(() => {
+    setPageTitle();
+  }, [title]);
+
+  return (
+    <MainWrapper title={title}>
+      <Heading headingLevel={1} className='govuk-heading-l'>
+        {title}
+      </Heading>
+      <p className='govuk-body govuk-!-margin-bottom-9'>
+        {t('JUVENILE_ACCESS_DENIED_ENQUIRY')}{' '}
+        <Link href={helplineUrl} opensInNewTab>
+          {t('JUVENILE_ACCESS_DENIED_HELPLINE')} {t('OPENS_IN_NEW_TAB')}
+        </Link>
+        .
+      </p>
+    </MainWrapper>
+  );
+}

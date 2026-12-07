@@ -1,9 +1,12 @@
 import { getJourneyName, setJourneyName } from './journeyRegistry';
-import setPageTitle, { registerServiceName } from './setPageTitleHelpers';
+import setPageTitle, { registerServiceName, resetPageTitlePollForTests } from './setPageTitleHelpers';
 import {
   checkErrorMsgs,
   formatDecimal,
+  appendServiceNavigation,
+  appendServiceNavigationToFeedbackUrl,
   GBdate,
+  getSkipLinkHref,
   getCurrentLanguage,
   getOrdinalSuffix,
   removeRedundantString,
@@ -14,6 +17,44 @@ jest.mock('@pega/auth/lib/sdk-auth-manager', () => ({
 }));
 
 describe('utils tests', () => {
+  describe('service navigation URLs', () => {
+    test('appends the flag to URLs with and without query strings', () => {
+      expect(appendServiceNavigation('https://example.test/feedback')).toBe('https://example.test/feedback?useServiceNavigation');
+      expect(appendServiceNavigation('https://example.test/feedback?service=SCAHICBC')).toBe(
+        'https://example.test/feedback?service=SCAHICBC&useServiceNavigation'
+      );
+    });
+
+    test('does not duplicate the flag and preserves URL fragments', () => {
+      expect(appendServiceNavigation('https://example.test/feedback?useServiceNavigation')).toBe(
+        'https://example.test/feedback?useServiceNavigation'
+      );
+      expect(appendServiceNavigation('https://example.test/feedback#top')).toBe('https://example.test/feedback?useServiceNavigation#top');
+    });
+
+    test('only adds the flag to the HICBC feedback endpoint', () => {
+      expect(appendServiceNavigationToFeedbackUrl('https://www.tax.service.gov.uk/feedback/SCAHICBC')).toBe(
+        'https://www.tax.service.gov.uk/feedback/SCAHICBC?useServiceNavigation'
+      );
+      expect(appendServiceNavigationToFeedbackUrl('https://example.test/other')).toBe('https://example.test/other');
+    });
+  });
+
+  describe('skip link href', () => {
+    test('preserves the current route and query string', () => {
+      window.history.pushState({}, '', '/pay-as-you-earn/high-income-child-benefit-charge/registration?returnUrl=%2Fhome');
+
+      expect(getSkipLinkHref()).toBe(
+        '/pay-as-you-earn/high-income-child-benefit-charge/registration?returnUrl=%2Fhome#main-content'
+      );
+    });
+    test('returns pathname with fragment when no query string is present', () => {
+      window.history.pushState({}, '', '/pay-as-you-earn/high-income-child-benefit-charge/registration');
+
+      expect(getSkipLinkHref()).toBe('/pay-as-you-earn/high-income-child-benefit-charge/registration#main-content');
+    });
+  });
+
   describe('formatDecimal method test', () => {
     test('formatDecimal returns 1.05 when we pass "1.05"', () => {
       expect(formatDecimal('1.05')).toBe(1.05);
@@ -58,16 +99,80 @@ describe('utils tests', () => {
     });
   });
   describe('Page title tests', () => {
-    test('Service name gets set correctly', () => {
-      registerServiceName('Service');
-      setPageTitle();
-      expect(document.title).toBe('Service - GOV.UK');
+    beforeEach(() => {
+      jest.useFakeTimers();
+      document.title = '';
+      document.body.innerHTML = '';
+      registerServiceName('');
     });
 
-    beforeEach(() => {
-      document.title = '';
-      document.body.innerHTML = ''; // Reset DOM
-      registerServiceName('');
+    afterEach(() => {
+      resetPageTitlePollForTests();
+      jest.clearAllTimers();
+      jest.useRealTimers();
+    });
+
+    test('keeps the current title until a non-empty heading is available', () => {
+      document.title = 'Loading - Service - GOV.UK';
+      registerServiceName('Service');
+      setPageTitle(true);
+
+      expect(document.title).toBe('Loading - Service - GOV.UK');
+
+      const heading = document.createElement('h1');
+      document.body.appendChild(heading);
+      jest.advanceTimersByTime(200);
+      expect(document.title).toBe('Loading - Service - GOV.UK');
+
+      heading.innerText = 'Page Title';
+      jest.advanceTimersByTime(200);
+      expect(document.title).toBe('Error: Page Title - Service - GOV.UK');
+    });
+
+    test('uses one bounded poll for repeated calls and applies the latest error state', () => {
+      document.title = 'Loading - Service - GOV.UK';
+      registerServiceName('Service');
+      setPageTitle();
+      setPageTitle(true);
+
+      expect(jest.getTimerCount()).toBe(1);
+
+      const heading = document.createElement('h1');
+      heading.innerText = 'Page Title';
+      document.body.appendChild(heading);
+      jest.advanceTimersByTime(200);
+
+      expect(document.title).toBe('Error: Page Title - Service - GOV.UK');
+      expect(jest.getTimerCount()).toBe(0);
+    });
+
+    test('clears the poll after the retry limit without changing the title', () => {
+      document.title = 'Loading - Service - GOV.UK';
+      registerServiceName('Service');
+      setPageTitle();
+      setPageTitle(true);
+
+      jest.advanceTimersByTime(2000);
+
+      expect(document.title).toBe('Loading - Service - GOV.UK');
+      expect(jest.getTimerCount()).toBe(0);
+    });
+
+    test('does not rewrite the title alert when the document title is unchanged', () => {
+      registerServiceName('Service');
+      document.title = 'Page Title - Service - GOV.UK';
+
+      const heading = document.createElement('h1');
+      heading.innerText = 'Page Title';
+      document.body.appendChild(heading);
+
+      const titleAlert = document.createElement('span');
+      titleAlert.id = 'titleAlert';
+      document.body.appendChild(titleAlert);
+
+      setPageTitle();
+
+      expect(titleAlert.textContent).toBe('');
     });
 
     test('sets page title correctly when one <h1> is present', () => {

@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import MainWrapper from '../../BaseComponents/MainWrapper';
 import setPageTitle from '../../helpers/setPageTitleHelpers';
-import AskHMRC from '../../AppComponents/AskHMRC';
 
 export default function ApiServiceNotAvailable() {
   const { t } = useTranslation();
@@ -13,9 +12,9 @@ export default function ApiServiceNotAvailable() {
   return (
     <MainWrapper>
       <h1 className='govuk-heading-l'>{t('SORRY_SERVICE_NOT_AVAILABLE')}</h1>
-      <div className='govuk-body'>
+      <div className='govuk-body govuk-!-padding-bottom-9'>
         <p>{t('YOU_WILL_USE_SERVICE_LATER')}</p>
-        <p>
+        <p className='govuk-!-padding-bottom-9'>
           {t('FIND_OUT_HOW_TO')}
           <a
             target='_blank'
@@ -28,7 +27,6 @@ export default function ApiServiceNotAvailable() {
           {t('IF_STILL_NEED_TO_SPEAK')}
         </p>
       </div>
-      <AskHMRC />
     </MainWrapper>
   );
 }

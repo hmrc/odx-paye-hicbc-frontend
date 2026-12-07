@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 declare const PCore: any;
 
 export default function Group(props) {
-  const { children, heading, instructions, readOnly, getPConnect, helperText, placeholder, name } = props;
+  const { children, heading, instructions, readOnly, getPConnect, helperText, placeholder } = props;
 
   const thePConn = getPConnect();
   const actionsApi = thePConn.getActionsApi();

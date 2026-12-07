@@ -263,11 +263,11 @@ export default function AutoComplete(props: AutoCompleteProps) {
         optionList={options}
         selectedValue={value}
         instructionText={instructionText}
-        helperText={helperText}
+        hintText={helperText}
         testId={testId}
         labelIsHeading={isOnlyField}
         errorText={errorMessage}
-        fieldId={fieldId}
+        id={fieldId}
       />
     )
   );

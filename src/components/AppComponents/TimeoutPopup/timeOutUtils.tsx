@@ -88,7 +88,7 @@ export function staySignedIn(
   if (refreshSignin && !!claimsListApi) {
     // @ts-ignore
     // Sends 'ping' to pega to keep session alive and then initiates the timeout
-    PCore.getDataPageUtils().getDataAsync(claimsListApi, 'root', { ...caseListApiParams });
+    PCore.getDataPageUtils().getDataAsync(claimsListApi, 'root', { ...caseListApiParams }).catch(() => {});
   }
   setShowTimeoutModal(false);
   initTimeout(setShowTimeoutModal, deleteData, isAuthorised, isConfirmationPage);

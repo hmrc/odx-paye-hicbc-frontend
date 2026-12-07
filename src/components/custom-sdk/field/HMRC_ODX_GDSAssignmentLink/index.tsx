@@ -23,17 +23,7 @@ interface HmrcOdxGdsAssignmentLinkProps extends PConnFieldProps {
 // props passed in combination of props from property panel (config.json) and run time props from Constellation
 // any default values in config.pros should be set in defaultProps at bottom of this file
 export default function HmrcOdxGdsAssignmentLink(props: HmrcOdxGdsAssignmentLinkProps) {
-  const {
-    getPConnect,
-    label,
-    value,
-    stepId,
-    testID,
-    prefixLabel,
-    suffixLabel,
-    valueType,
-    linkAction = '1'
-  } = props;
+  const { getPConnect, label, value, stepId, testID, prefixLabel, suffixLabel, valueType, linkAction = '1' } = props;
 
   const pConn = getPConnect();
   const actions = pConn.getActionsApi();
@@ -47,11 +37,11 @@ export default function HmrcOdxGdsAssignmentLink(props: HmrcOdxGdsAssignmentLink
       navigateToStepPromise
         .then(() => {
           //  navigate to step success handling
-          console.log('navigation successful'); // eslint-disable-line
+          console.log('navigation successful');
         })
         .catch((error: any) => {
           // navigate to step failure handling
-          // eslint-disable-next-line no-console
+
           console.log('Change link Navigation failed', error);
           PCore.getPubSubUtils().publish('APIError', {});
         });
@@ -60,7 +50,7 @@ export default function HmrcOdxGdsAssignmentLink(props: HmrcOdxGdsAssignmentLink
       if (status) {
         PCore.getPubSubUtils().publish('shutterServiceEnabled', {});
       } else {
-        pConn.setValue('.NextStep', stepId, '', false);
+        actions.updateFieldValue('.NextStep', stepId);
         actions
           .finishAssignment(containerItemID)
           .then(() => {
@@ -106,11 +96,7 @@ export default function HmrcOdxGdsAssignmentLink(props: HmrcOdxGdsAssignmentLink
           {value}
         </a>
       ) : (
-        <div
-          className='govuk-body  assignment-link'
-          style={{ display: 'flex', gap: '20px' }}
-          data-test-id={testID}
-        >
+        <div className='govuk-body  assignment-link' style={{ display: 'flex', gap: '20px' }} data-test-id={testID}>
           <span>
             {prefixLabel}
             {/* {prefixLabel} */}

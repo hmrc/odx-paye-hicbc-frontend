@@ -12,8 +12,19 @@ jest.mock('@pega/auth/lib/sdk-auth-manager', () => ({
   getSdkConfig: jest.fn()
 }));
 
+jest.mock('../LanguageToggle', () => () => (
+  <div>
+    <button type="button">English</button>
+    <button type="button">Cymraeg</button>
+  </div>
+));
+
 describe('should render', () => {
   let t;
+  beforeAll(() => {
+    document.body.classList.add('govuk-frontend-supported');
+  });
+
   afterEach(cleanup);
 
   beforeEach(async () => {
@@ -33,21 +44,15 @@ describe('should render', () => {
     await act(async () => {
       render(
         <I18nextProvider i18n={t.result.current.i18n}>
-          <AppHeader
-            handleSignout={() => {}}
-            appname='Pay the High Income Child Benefit Charge via PAYE'
-            hasLanguageToggle
-            languageToggleCallback={() => {}}
-          />
+          <AppHeader handleSignout={() => {}} appname='Pay the High Income Child Benefit Charge via PAYE' hasLanguageToggle />
         </I18nextProvider>
       );
     });
 
-    expect(screen.getByText('Skip to main content')).toBeInTheDocument();
     expect(screen.getByText('Pay the High Income Child Benefit Charge via PAYE')).toBeInTheDocument();
     expect(screen.getByText('GOV.UK')).toBeInTheDocument();
     expect(screen.getByText('Beta')).toBeInTheDocument();
-    expect(screen.getByText('feedback (opens in new tab)')).toBeInTheDocument();
+    expect(screen.getByText('give your feedback (opens in new tab).')).toBeInTheDocument();
     expect(screen.getByText('Sign out')).toBeInTheDocument();
     expect(screen.getByText('English')).toBeInTheDocument();
     expect(screen.getByText('Cymraeg')).toBeInTheDocument();
@@ -58,21 +63,15 @@ describe('should render', () => {
     await act(async () => {
       render(
         <I18nextProvider i18n={t.result.current.i18n}>
-          <AppHeader
-            handleSignout={() => {}}
-            appname='Pay the High Income Child Benefit Charge via PAYE'
-            hasLanguageToggle={false}
-            languageToggleCallback={() => {}}
-          />
+          <AppHeader handleSignout={() => {}} appname='Pay the High Income Child Benefit Charge via PAYE' hasLanguageToggle={false} />
         </I18nextProvider>
       );
     });
 
-    expect(screen.getByText('Skip to main content')).toBeInTheDocument();
     expect(screen.getByText('Pay the High Income Child Benefit Charge via PAYE')).toBeInTheDocument();
     expect(screen.getByText('GOV.UK')).toBeInTheDocument();
     expect(screen.getByText('Beta')).toBeInTheDocument();
-    expect(screen.getByText('feedback (opens in new tab)')).toBeInTheDocument();
+    expect(screen.getByText('give your feedback (opens in new tab).')).toBeInTheDocument();
     expect(screen.getByText('Sign out')).toBeInTheDocument();
     expect(screen.queryByText('English')).not.toBeInTheDocument();
     expect(screen.queryByText('Cymraeg')).not.toBeInTheDocument();
@@ -83,21 +82,15 @@ describe('should render', () => {
     await act(async () => {
       render(
         <I18nextProvider i18n={t.result.current.i18n}>
-          <AppHeader
-            handleSignout={() => {}}
-            appname='Pay the High Income Child Benefit Charge via PAYE'
-            hasLanguageToggle={false}
-            languageToggleCallback={() => {}}
-          />
+          <AppHeader handleSignout={() => {}} appname='Pay the High Income Child Benefit Charge via PAYE' hasLanguageToggle={false} />
         </I18nextProvider>
       );
     });
 
-    expect(screen.getByText('Skip to main content')).toBeInTheDocument();
     expect(screen.getByText('Pay the High Income Child Benefit Charge via PAYE')).toBeInTheDocument();
     expect(screen.getByText('GOV.UK')).toBeInTheDocument();
     expect(screen.getByText('Beta')).toBeInTheDocument();
-    expect(screen.getByText('feedback (opens in new tab)')).toBeInTheDocument();
+    expect(screen.getByText('give your feedback (opens in new tab).')).toBeInTheDocument();
     expect(screen.getByText('Sign out')).toBeInTheDocument();
     expect(screen.getByTitle('GOV.UK')).toBeInTheDocument();
   });
@@ -105,24 +98,20 @@ describe('should render', () => {
   it('should render the header content with appropriate text in Welsh.', async () => {
     await act(async () => {
       t.result.current.i18n.changeLanguage('cy');
+    });
 
+    await act(async () => {
       render(
         <I18nextProvider i18n={t.result.current.i18n}>
-          <AppHeader
-            handleSignout={() => {}}
-            appname='Pay the High Income Child Benefit Charge via PAYE'
-            hasLanguageToggle={false}
-            languageToggleCallback={() => {}}
-          />
+          <AppHeader handleSignout={() => {}} appname='Pay the High Income Child Benefit Charge via PAYE' hasLanguageToggle={false} />
         </I18nextProvider>
       );
     });
 
-    expect(screen.getByText('Ewch yn syth i’r prif gynnwys')).toBeInTheDocument();
     expect(screen.getByText('Pay the High Income Child Benefit Charge via PAYE')).toBeInTheDocument();
     expect(screen.getByText('GOV.UK')).toBeInTheDocument();
     expect(screen.getByText('Beta')).toBeInTheDocument();
-    expect(screen.getByText('adborth (yn agor tab newydd)')).toBeInTheDocument();
+    expect(screen.getByText('rhoi eich adborth (yn agor tab newydd).')).toBeInTheDocument();
     expect(screen.getByText('Allgofnodi')).toBeInTheDocument();
     expect(screen.getByTitle('GOV.UK')).toBeInTheDocument();
   });
@@ -130,28 +119,23 @@ describe('should render', () => {
   it('should navigate to appropriate page when link is clicked.', async () => {
     await act(async () => {
       t.result.current.i18n.changeLanguage('en');
+    });
 
+    await act(async () => {
       render(
         <I18nextProvider i18n={t.result.current.i18n}>
-          <AppHeader
-            handleSignout={() => {}}
-            appname='Pay the High Income Child Benefit Charge via PAYE'
-            hasLanguageToggle={false}
-            languageToggleCallback={() => {}}
-          />
+          <AppHeader handleSignout={() => {}} appname='Pay the High Income Child Benefit Charge via PAYE' hasLanguageToggle={false} />
         </I18nextProvider>
       );
     });
-
-    expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveAttribute('href', '/#main-content');
 
     expect(screen.getByRole('link', { name: 'GOV.UK' })).toHaveAttribute('href', 'https://www.gov.uk/');
 
     expect(screen.getByRole('link', { name: 'Sign out' })).toHaveAttribute('href', '#');
 
-    expect(screen.getByRole('link', { name: 'feedback (opens in new tab)' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'give your feedback (opens in new tab).' })).toHaveAttribute(
       'href',
-      'https://www.staging.tax.service.gov.uk/contact/beta-feedback?service=SCAHICBC&referrerUrl=http://localhost/'
+      'https://www.staging.tax.service.gov.uk/contact/beta-feedback?service=SCAHICBC&referrerUrl=http://localhost/&useServiceNavigation'
     );
   });
 });

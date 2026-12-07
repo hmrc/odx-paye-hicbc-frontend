@@ -3,15 +3,8 @@ import PropTypes from 'prop-types';
 import FieldSet from '../FormGroup/FieldSet';
 import GDSCheckbox from './Checkbox';
 import { t } from 'i18next';
-// import { Checkboxes as govukCheckbox} from 'govuk-frontend/govuk/all';
-
 export default function Checkboxes(props) {
   const { optionsList, onBlur, inputProps, exclusiveOption } = props;
-
-  // This snippet works to get the govuk-frontend code working BUT it doesn't allow any extension for
-  // calling the on change handlers of each check box, therefore the 'behind the scenes' values are not
-  // updated and the unchecking of checkboxes doesn't actually get applied
-  // (The govuk-frontend changes the checked attribute of each checkbox, this doesn't trigger an onchange)
 
   const checkboxElement = useRef(null);
 

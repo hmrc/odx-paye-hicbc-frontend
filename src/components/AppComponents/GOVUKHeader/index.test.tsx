@@ -45,7 +45,9 @@ describe('should render', () => {
   it('should render the header content with appropriate text in Welsh.', async () => {
     await act(async () => {
       t.result.current.i18n.changeLanguage('cy');
+    });
 
+    await act(async () => {
       render(
         <I18nextProvider i18n={t.result.current.i18n}>
           <GOVUKHeader handleSignout={() => {}} />

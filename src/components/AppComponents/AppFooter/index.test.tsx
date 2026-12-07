@@ -67,24 +67,21 @@ describe('should render component AppFooter', () => {
     );
 
     expect(screen.getByRole('link', { name: 'Cookies (opens in new tab)' })).toHaveAttribute('href', 'cookies');
-    expect(screen.getByRole('link', { name: 'Accessibility statement (opens in new tab)' })).toHaveAttribute(
-      'href',
-      'accessibility'
-    );
+    expect(screen.getByRole('link', { name: 'Accessibility statement (opens in new tab)' })).toHaveAttribute('href', 'accessibility');
     expect(screen.getByRole('link', { name: 'Privacy policy (opens in new tab)' })).toHaveAttribute(
       'href',
       'https://www.gov.uk/government/publications/data-protection-act-dpa-information-hm-revenue-and-customs-hold-about-you'
     );
     expect(screen.getByRole('link', { name: 'Terms and conditions (opens in new tab)' })).toHaveAttribute(
       'href',
-      'https://www.tax.service.gov.uk/help/terms-and-conditions'
+      'https://www.tax.service.gov.uk/help/terms-and-conditions?useServiceNavigation'
     );
     expect(screen.getByRole('link', { name: 'Help using GOV.UK (opens in new tab)' })).toHaveAttribute('href', 'https://www.gov.uk/help');
     expect(screen.getByRole('link', { name: 'Contact (opens in new tab)' })).toHaveAttribute(
       'href',
       'https://www.gov.uk/government/organisations/hm-revenue-customs/contact'
     );
-    expect(screen.getByRole('link', { name: 'Rhestr o Wasanaethau Cymraeg (opens in new tab)' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Rhestr o Wasanaethau Cymraeg (yn agor tab newydd)' })).toHaveAttribute(
       'href',
       'https://www.gov.uk/cymraeg'
     );

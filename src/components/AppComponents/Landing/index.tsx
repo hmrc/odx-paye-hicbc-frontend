@@ -2,8 +2,7 @@ import React, { useEffect, useState } from 'react';
 import setPageTitle from '../../helpers/setPageTitleHelpers';
 import NotificationBanner from '../../BaseComponents/NotificationBanner/NotificationBanner';
 import CaseDetails from './CaseDetails';
-import { getServiceShutteredStatus } from '../../helpers/utils';
-import AskHMRC from '../AskHMRC';
+import { appendServiceNavigation, getServiceShutteredStatus } from '../../helpers/utils';
 import { useTranslation } from 'react-i18next';
 import useHMRCExternalLinks from '../../helpers/hooks/HMRCExternalLinks';
 
@@ -13,7 +12,7 @@ export default function Landing(props) {
     isLogout,
     pConn,
     inProgressCaseCountEndPoint,
-    creatCaseEndpoint,
+    creatCaseendpoint,
     buttonContent,
     title,
     bannerContent,
@@ -27,7 +26,7 @@ export default function Landing(props) {
   const { hmrcURL } = useHMRCExternalLinks();
 
   function createCase() {
-    PCore.getMashupApi().createCase(creatCaseEndpoint, PCore.getConstants().APP.APP);
+    PCore.getMashupApi().createCase(creatCaseendpoint, PCore.getConstants().APP.APP);
     handleCaseStart();
   }
 
@@ -36,7 +35,6 @@ export default function Landing(props) {
   // This funtion also sets 'isloading' value to true before making d_page calls
   function fetchInProgressCaseDetailData() {
     setLoadingInProgressCaseDetail(true);
-    let inProgressRegData: any = [];
     const context = pConn.getContextName();
 
     PCore.getDataPageUtils()
@@ -44,15 +42,17 @@ export default function Landing(props) {
       .getDataAsync(inProgressCaseCountEndPoint, context, { ...caseListApiParams })
       // @ts-ignore
       .then(resp => {
-        if (!resp.resultCount) {
+        const rows = resp.data ?? [];
+
+        if (rows.length === 0) {
           createCase();
         } else {
-          resp = resp.data.slice(0, 10);
-          inProgressRegData = resp;
-          setInprogressCaseDetail(inProgressRegData);
+          setInprogressCaseDetail(rows.slice(0, 10));
         }
+
         setLoadingInProgressCaseDetail(false);
       });
+
     sessionStorage.setItem('assignmentFinishedFlag', 'false');
   }
 
@@ -81,7 +81,7 @@ export default function Landing(props) {
         <div className='govuk-grid-row'>
           <div className='govuk-grid-column-full govuk-prototype-kit-common-templates-mainstream-guide-body govuk-!-padding-right-0 govuk-!-padding-left-0'>
             {/* CaseDetail */}
-            <div className='govuk-grid-column-two-thirds'>
+            <div className='govuk-grid-column-two-thirds govuk-!-padding-bottom-9'>
               {inprogressCaseDetail.length > 0 && (
                 <>
                   <CaseDetails
@@ -92,13 +92,13 @@ export default function Landing(props) {
                     title={title}
                     handleCaseStart={handleCaseStart}
                   />
-                  <AskHMRC />
+
                   <p className='govuk-body'>
                     <a
                       className='govuk-link'
                       rel='noreferrer noopener'
                       target='_blank'
-                      href={`${hmrcURL}contact/report-technical-problem?service=SCAHICBC&referrerUrl=${window.location}`}
+                      href={appendServiceNavigation(`${hmrcURL}contact/report-technical-problem?service=SCAHICBC&referrerUrl=${window.location}`)}
                     >
                       {t('PAGE_NOT_WORKING_PROPERLY')} {t('OPENS_IN_NEW_TAB')}
                     </a>
